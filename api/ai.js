@@ -25,7 +25,7 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON (bez znaczników markdown \`\`\`json):
 {
   "isEmergency": false,
   "specialistName": "Pełna nazwa poradni, np. Poradnia Urazowo-Ortopedyczna",
-  "nfzKeyword": "Jedno słowo kluczowe do wyszukiwarki NFZ wielkimi literami, np. ORTOPED, OTORYNOLARYNGOLOG, KARDIOLOG, OKULISTA, DERMATOLOG, NEUROLOG, PODSTAWOWA OPIEKA ZDROWOTNA",
+  "nfzKeyword": "Rdzeń nazwy świadczenia NFZ wielkimi literami (bez końcówek fleksyjnych), np. ORTOPED, LARYNGOLOG, KARDIOLOG, OKULIST, DERMATOLOG, NEUROLOG, GINEKOLOG, CHIRURG, UROLOG, PODSTAWOWA OPIEKA ZDROWOTNA",
   "summary": "Krótkie wyjaśnienie i zalecenie po polsku (2 zdania)"
 }
 Zasady:
@@ -52,7 +52,7 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON (bez znaczników markdown \`\`\`json):
       if (action === 'triage') {
         parsed.isEmergency = Boolean(parsed.isEmergency);
         parsed.specialistName = parsed.specialistName || 'Poradnia specjalistyczna';
-        parsed.nfzKeyword = (parsed.nfzKeyword || parsed.keyword || 'PORADNIA').toString().trim();
+        parsed.nfzKeyword = (parsed.nfzKeyword || parsed.keyword || 'PORADNIA').toString().trim().toUpperCase();
         parsed.summary = parsed.summary || 'Zalecana konsultacja lekarska w poradni specjalistycznej.';
       } else if (action === 'drugs') {
         parsed.name = parsed.name || query.trim();
@@ -66,7 +66,7 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON (bez znaczników markdown \`\`\`json):
 
     let lastError = 'Nieznany błąd API';
 
-    // 1. Próba przez nowe Interactions API (zalecane przez Google dla gemini-3.8-flash)
+    // 1. Próba przez Interactions API (gemini-3.8-flash)
     try {
       const interRes = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
         method: 'POST',
@@ -93,7 +93,7 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON (bez znaczników markdown \`\`\`json):
       lastError = `Interactions err: ${e.message}`;
     }
 
-    // 2. Zapasowo: pobranie listy modeli z v1beta/models i użycie generateContent
+    // 2. Zapasowo: automatyczne pobranie aktywnych modeli i wywołanie generateContent
     let candidateModels = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
     try {
       const listRes = await fetch(
