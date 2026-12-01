@@ -3,7 +3,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Dozwolona tylko metoda POST' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     return res.status(500).json({ error: 'Brak zmiennej GEMINI_API_KEY w ustawieniach Vercel.' });
   }
@@ -44,26 +44,33 @@ Zwróć WYŁĄCZNIE poprawny JSON:
       return res.status(400).json({ error: 'Nieznana akcja API.' });
     }
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json' }
-        })
-      }
-    );
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    let lastError = 'Nieznany błąd API';
 
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      return res.status(502).json({ error: 'Błąd odpowiedzi Gemini API', details: errText });
+    for (const model of models) {
+      const geminiRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        }
+      );
+
+      if (geminiRes.ok) {
+        const data = await geminiRes.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        return res.status(200).json(JSON.parse(rawText));
+      }
+
+      const errJson = await geminiRes.json().catch(() => ({}));
+      lastError = errJson?.error?.message || `HTTP ${geminiRes.status}`;
     }
 
-    const data = await geminiRes.json();
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    return res.status(200).json(JSON.parse(rawText));
+    return res.status(502).json({ error: `Gemini API (${lastError})` });
   } catch (err) {
     return res.status(500).json({ error: 'Błąd serwera AI: ' + err.message });
   }
