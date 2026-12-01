@@ -44,10 +44,33 @@ Zwróć WYŁĄCZNIE poprawny JSON:
       return res.status(400).json({ error: 'Nieznana akcja API.' });
     }
 
-    const models = ['gemini-3.8-flash', 'gemini-3.0-flash', 'gemini-2.5-flash'];
-    let lastError = 'Nieznany błąd API';
+    // Automatyczne pobranie listy modeli obsługiwanych przez Twój klucz API
+    let candidateModels = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
+    try {
+      const listRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+      );
+      if (listRes.ok) {
+        const listData = await listRes.json();
+        const available = (listData.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => m.name.replace('models/', ''))
+          .filter(name => name.includes('gemini') && !name.includes('embedding') && !name.includes('vision'));
 
-    for (const model of models) {
+        if (available.length > 0) {
+          // Preferuj najnowsze wersje flash na początku listy
+          available.sort((a, b) => {
+            const score = (n) => (n.includes('flash') ? 10 : 0) + (n.includes('3.') ? 5 : 0);
+            return score(b) - score(a);
+          });
+          candidateModels = available;
+        }
+      }
+    } catch (_) {}
+
+    let lastError = 'Brak dostępnych modeli dla tego klucza.';
+
+    for (const model of candidateModels) {
       const geminiRes = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
@@ -67,7 +90,7 @@ Zwróć WYŁĄCZNIE poprawny JSON:
       }
 
       const errJson = await geminiRes.json().catch(() => ({}));
-      lastError = errJson?.error?.message || `HTTP ${geminiRes.status}`;
+      lastError = `${model}: ${errJson?.error?.message || `HTTP ${geminiRes.status}`}`;
     }
 
     return res.status(502).json({ error: `Gemini API (${lastError})` });
