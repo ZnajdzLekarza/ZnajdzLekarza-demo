@@ -44,7 +44,7 @@ Zwróć WYŁĄCZNIE poprawny JSON:
       return res.status(400).json({ error: 'Nieznana akcja API.' });
     }
 
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    const models = ['gemini-3.8-flash', 'gemini-3.0-flash', 'gemini-2.5-flash'];
     let lastError = 'Nieznany błąd API';
 
     for (const model of models) {
