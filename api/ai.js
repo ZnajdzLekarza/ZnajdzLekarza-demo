@@ -1,108 +1,116 @@
 module.exports = async function handler(req, res) {
-  const { benefit = '', locality = '', caseType = '1' } = req.query;
-
-  const cleanLocality = locality.split(',')[0].trim();
-  const cleanBenefit = benefit.trim().toUpperCase();
-  const cType = caseType === '2' ? '2' : '1';
-
-  const benefitVariants = [];
-  if (cleanBenefit.length >= 3) {
-    benefitVariants.push(cleanBenefit);
-    if (cleanBenefit.length > 6) benefitVariants.push(cleanBenefit.slice(0, -1));
-    if (cleanBenefit.length > 8) benefitVariants.push(cleanBenefit.slice(0, 6));
-  } else {
-    benefitVariants.push('PORADNIA');
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Dozwolona tylko metoda POST' });
   }
 
-  // Szukamy WYŁĄCZNIE w wybranym mieście (jeśli zostało podane)
-  const attempts = benefitVariants.map((b) => {
-    const q = { case: cType, benefit: b };
-    if (cleanLocality.length >= 3) q.locality = cleanLocality;
-    return q;
-  });
-
-  function mapNfzItems(json) {
-    return (json.data || []).map((entry) => {
-      const a = entry.attributes || {};
-      return {
-        id: entry.id,
-        benefit: a.benefit || 'Świadczenie NFZ',
-        provider: (a.provider || 'Placówka medyczna').replace(/^"|"$/g, '').trim(),
-        place: a.place || '',
-        address: a.address || '',
-        locality: a.locality || '',
-        phone: a.phone || null,
-        date: a.dates?.date || null,
-        dateUpdated: a.dates?.['date-situation-as-at'] || null,
-        latitude: typeof a.latitude === 'number' ? a.latitude : null,
-        longitude: typeof a.longitude === 'number' ? a.longitude : null,
-        elevator: a.elevator === 'Y',
-        ramp: a.ramp === 'Y',
-        toilet: a.toilet === 'Y'
-      };
-    });
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Brak zmiennej GEMINI_API_KEY w ustawieniach Vercel.' });
   }
 
   try {
-    for (const queryObj of attempts) {
-      // Pobieramy strony 1, 2 i 3 (do 75 placówek w wybranym mieście), żeby wyłapać wszystkie z podaną datą
-      const responses = await Promise.all([
-        fetch(`https://api.nfz.gov.pl/app-itl-api/queues?${new URLSearchParams({ ...queryObj, page: '1', limit: '25', format: 'json' })}`, {
-          headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' }
-        }),
-        fetch(`https://api.nfz.gov.pl/app-itl-api/queues?${new URLSearchParams({ ...queryObj, page: '2', limit: '25', format: 'json' })}`, {
-          headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' }
-        }).catch(() => null),
-        fetch(`https://api.nfz.gov.pl/app-itl-api/queues?${new URLSearchParams({ ...queryObj, page: '3', limit: '25', format: 'json' })}`, {
-          headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' }
-        }).catch(() => null)
-      ]);
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    const { action, query } = body || {};
 
-      if (responses[0].ok) {
-        let items = [];
-        for (const r of responses) {
-          if (r && r.ok) {
-            const j = await r.json();
-            items.push(...mapNfzItems(j));
-          }
-        }
-
-        if (items.length > 0) {
-          // 1. Deduplikacja po nazwie przychodni + adresie (każdy punkt raz)
-          const seen = new Set();
-          items = items.filter((item) => {
-            const key = `${item.provider.toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9]/g, '')}|${item.address.toUpperCase().trim()}`;
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-          });
-
-          // 2. Sortowanie: najpierw placówki z prawdziwą datą (od najwcześniejszej), potem te bez daty w bazie NFZ
-          items.sort((a, b) => {
-            if (a.date && b.date) return a.date.localeCompare(b.date);
-            if (a.date) return -1;
-            if (b.date) return 1;
-            return 0;
-          });
-
-          const formatted = items.map((i) => ({
-            ...i,
-            date: i.date || 'Brak danych w NFZ — zadzwoń'
-          }));
-
-          return res.status(200).json({
-            items: formatted.slice(0, 20),
-            fetchedAt: new Date().toISOString()
-          });
-        }
-      }
+    if (!query || query.trim().length < 2) {
+      return res.status(400).json({ error: 'Wpisz treść zapytania.' });
     }
 
-    return res.status(200).json({
-      items: [],
-      fetchedAt: new Date().toISOString()
-    });
+    let prompt = '';
+
+    if (action === 'triage') {
+      prompt = `Jesteś asystentem wstępnego wywiadu medycznego (triage) w Polsce.
+Przeanalizuj objawy pacjenta: "${query.trim()}".
+Zwróć WYŁĄCZNIE poprawny obiekt JSON:
+{
+  "isEmergency": false,
+  "specialistName": "Pełna nazwa poradni, np. Poradnia Kardiologiczna",
+  "nfzKeyword": "Rdzeń nazwy świadczenia NFZ wielkimi literami (bez końcówek fleksyjnych), np. KARDIOLOG, OKULIST, DERMATOLOG, NEUROLOG, LARYNGOLOG, ORTOPED, GINEKOLOG, CHIRURG, UROLOG, STOMATOLOG",
+  "summary": "Krótkie wyjaśnienie i zalecenie po polsku (2 zdania)"
+}
+Zasady:
+- Ustaw "isEmergency": true TYLKO przy zagrożeniu życia (ból/ucisk w klatce piersiowej, zawał, duszność, udar, paraliż, utrata przytomności, silny krwotok).`;
+    } else if (action === 'drugs') {
+      prompt = `Jesteś polskim farmaceutą. Podaj informacje o leku lub substancji: "${query.trim()}".
+Zwróć WYŁĄCZNIE poprawny obiekt JSON:
+{
+  "name": "Pełna nazwa handlowa leku w Polsce",
+  "activeSubstance": "Substancja czynna (nazwa międzynarodowa INN)",
+  "usage": "Krótki opis działania i wskazań do stosowania po polsku (2 zdania)",
+  "reimbursement": "Poziom refundacji w Polsce (np. Ryczałt, 30%, 50%, 100% płatny, bezpłatny 65+/18-)",
+  "substitutes": ["Zamiennik 1", "Zamiennik 2", "Zamiennik 3", "Zamiennik 4"]
+}`;
+    } else {
+      return res.status(400).json({ error: 'Nieznana akcja API.' });
+    }
+
+    // Szybkie pobranie listy modeli obsługiwanych przez klucz (bez straty czasu na Interactions API)
+    let candidateModels = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-pro'];
+    try {
+      const listRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+      );
+      if (listRes.ok) {
+        const listData = await listRes.json();
+        const available = (listData.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => m.name.replace('models/', ''))
+          .filter(name => name.includes('gemini') && !name.includes('embedding') && !name.includes('vision') && !name.includes('image'));
+
+        if (available.length > 0) {
+          available.sort((a, b) => {
+            const score = (n) => (n.includes('flash') ? 20 : 0) + (n.includes('3.') ? 10 : 0) + (n.includes('2.5') ? 5 : 0);
+            return score(b) - score(a);
+          });
+          candidateModels = available.slice(0, 4);
+        }
+      }
+    } catch (_) {}
+
+    let lastError = 'Brak dostępnych modeli.';
+
+    for (const model of candidateModels) {
+      const geminiRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        }
+      );
+
+      if (geminiRes.ok) {
+        const data = await geminiRes.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+        let parsed = JSON.parse(cleaned);
+        if (Array.isArray(parsed)) parsed = parsed[0] || {};
+
+        if (action === 'triage') {
+          parsed.isEmergency = Boolean(parsed.isEmergency);
+          parsed.specialistName = parsed.specialistName || 'Poradnia specjalistyczna';
+          parsed.nfzKeyword = (parsed.nfzKeyword || parsed.keyword || 'KARDIOLOG').toString().trim().toUpperCase();
+          parsed.summary = parsed.summary || 'Zalecana konsultacja lekarska w poradni specjalistycznej.';
+        } else if (action === 'drugs') {
+          parsed.name = parsed.name || query.trim();
+          parsed.activeSubstance = parsed.activeSubstance || 'Brak danych o substancji czynnej';
+          parsed.usage = parsed.usage || 'Brak opisu działania dla podanej nazwy.';
+          parsed.reimbursement = parsed.reimbursement || '100% płatny lub wg wskazań refundacyjnych NFZ';
+          parsed.substitutes = Array.isArray(parsed.substitutes) ? parsed.substitutes : [];
+        }
+
+        return res.status(200).json(parsed);
+      }
+
+      const errJson = await geminiRes.json().catch(() => ({}));
+      lastError = `${model}: ${errJson?.error?.message || `HTTP ${geminiRes.status}`}`;
+    }
+
+    return res.status(502).json({ error: `Gemini API (${lastError})` });
   } catch (err) {
-    return res.status(500).json({ error: 'Błąd połączenia z NFZ: ' + err.message });
+    return res.status(500).json({ error: 'Błąd serwera AI: ' + err.message });
   }
 };
