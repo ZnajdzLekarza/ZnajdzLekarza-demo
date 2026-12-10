@@ -44,69 +44,57 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON:
       return res.status(400).json({ error: 'Nieznana akcja API.' });
     }
 
-    // Szybkie pobranie listy modeli obsługiwanych przez klucz (bez straty czasu na Interactions API)
-    let candidateModels = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-pro'];
-    try {
-      const listRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
-      );
-      if (listRes.ok) {
-        const listData = await listRes.json();
-        const available = (listData.models || [])
-          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-          .map(m => m.name.replace('models/', ''))
-          .filter(name => name.includes('gemini') && !name.includes('embedding') && !name.includes('vision') && !name.includes('image'));
+    const models = ['gemini-2.5-flash', 'gemini-3-flash-preview'];
+    let lastError = 'Brak odpowiedzi z Gemini.';
 
-        if (available.length > 0) {
-          available.sort((a, b) => {
-            const score = (n) => (n.includes('flash') ? 20 : 0) + (n.includes('3.') ? 10 : 0) + (n.includes('2.5') ? 5 : 0);
-            return score(b) - score(a);
-          });
-          candidateModels = available.slice(0, 4);
+    for (const model of models) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 7000);
+
+      try {
+        const geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+        clearTimeout(timeout);
+
+        if (geminiRes.ok) {
+          const data = await geminiRes.json();
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+          let parsed = JSON.parse(cleaned);
+          if (Array.isArray(parsed)) parsed = parsed[0] || {};
+
+          if (action === 'triage') {
+            parsed.isEmergency = Boolean(parsed.isEmergency);
+            parsed.specialistName = parsed.specialistName || 'Poradnia specjalistyczna';
+            parsed.nfzKeyword = (parsed.nfzKeyword || parsed.keyword || 'KARDIOLOG').toString().trim().toUpperCase();
+            parsed.summary = parsed.summary || 'Zalecana konsultacja lekarska w poradni specjalistycznej.';
+          } else if (action === 'drugs') {
+            parsed.name = parsed.name || query.trim();
+            parsed.activeSubstance = parsed.activeSubstance || 'Brak danych o substancji czynnej';
+            parsed.usage = parsed.usage || 'Brak opisu działania dla podanej nazwy.';
+            parsed.reimbursement = parsed.reimbursement || '100% płatny lub wg wskazań refundacyjnych NFZ';
+            parsed.substitutes = Array.isArray(parsed.substitutes) ? parsed.substitutes : [];
+          }
+
+          return res.status(200).json(parsed);
         }
+
+        const errJson = await geminiRes.json().catch(() => ({}));
+        lastError = `${model}: ${errJson?.error?.message || `HTTP ${geminiRes.status}`}`;
+      } catch (e) {
+        clearTimeout(timeout);
+        lastError = `${model}: ${e.name === 'AbortError' ? 'Przekroczono czas oczekiwania' : e.message}`;
       }
-    } catch (_) {}
-
-    let lastError = 'Brak dostępnych modeli.';
-
-    for (const model of candidateModels) {
-      const geminiRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        }
-      );
-
-      if (geminiRes.ok) {
-        const data = await geminiRes.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-        let parsed = JSON.parse(cleaned);
-        if (Array.isArray(parsed)) parsed = parsed[0] || {};
-
-        if (action === 'triage') {
-          parsed.isEmergency = Boolean(parsed.isEmergency);
-          parsed.specialistName = parsed.specialistName || 'Poradnia specjalistyczna';
-          parsed.nfzKeyword = (parsed.nfzKeyword || parsed.keyword || 'KARDIOLOG').toString().trim().toUpperCase();
-          parsed.summary = parsed.summary || 'Zalecana konsultacja lekarska w poradni specjalistycznej.';
-        } else if (action === 'drugs') {
-          parsed.name = parsed.name || query.trim();
-          parsed.activeSubstance = parsed.activeSubstance || 'Brak danych o substancji czynnej';
-          parsed.usage = parsed.usage || 'Brak opisu działania dla podanej nazwy.';
-          parsed.reimbursement = parsed.reimbursement || '100% płatny lub wg wskazań refundacyjnych NFZ';
-          parsed.substitutes = Array.isArray(parsed.substitutes) ? parsed.substitutes : [];
-        }
-
-        return res.status(200).json(parsed);
-      }
-
-      const errJson = await geminiRes.json().catch(() => ({}));
-      lastError = `${model}: ${errJson?.error?.message || `HTTP ${geminiRes.status}`}`;
     }
 
     return res.status(502).json({ error: `Gemini API (${lastError})` });
