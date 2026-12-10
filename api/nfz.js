@@ -1,23 +1,45 @@
+const CITY_TO_PROVINCE = {
+  'WROCŁAW': '01', 'WAŁBRZYCH': '01', 'LEGNICA': '01', 'JELENIA GÓRA': '01',
+  'BYDGOSZCZ': '02', 'TORUŃ': '02', 'WŁOCŁAWEK': '02', 'GRUDZIĄDZ': '02',
+  'LUBLIN': '03', 'CHEŁM': '03', 'ZAMOŚĆ': '03', 'BIAŁA PODLASKA': '03',
+  'GORZÓW WIELKOPOLSKI': '04', 'ZIELONA GÓRA': '04',
+  'ŁÓDŹ': '05', 'PIOTRKÓW TRYBUNALSKI': '05', 'SKIERNEWICE': '05',
+  'KRAKÓW': '06', 'TARNÓW': '06', 'NOWY SĄCZ': '06',
+  'WARSZAWA': '07', 'RADOM': '07', 'PŁOCK': '07', 'SIEDLCE': '07', 'OSTROŁĘKA': '07',
+  'OPOLE': '08',
+  'RZESZÓW': '09', 'PRZEMYŚL': '09', 'TARNOBRZEG': '09', 'KROSNO': '09',
+  'BIAŁYSTOK': '10', 'SUWAŁKI': '10', 'ŁOMŻA': '10',
+  'GDAŃSK': '11', 'GDYNIA': '11', 'SOPOT': '11', 'SŁUPSK': '11', 'TCZEW': '11', 'WEJHEROWO': '11', 'RUMIA': '11', 'PRUSZCZ GDAŃSKI': '11',
+  'KATOWICE': '12', 'CZĘSTOCHOWA': '12', 'SOSNOWIEC': '12', 'GLIWICE': '12', 'ZABRZE': '12', 'BYTOM': '12', 'BIELSKO-BIAŁA': '12', 'RYBNIK': '12', 'TYCHY': '12',
+  'KIELCE': '13',
+  'OLSZTYN': '14', 'ELBLĄG': '14',
+  'POZNAŃ': '15', 'KALISZ': '15', 'KONIN': '15', 'PIŁA': '15', 'LESZNO': '15',
+  'SZCZECIN': '16', 'KOSZALIN': '16', 'STARGARD': '16'
+};
+
 module.exports = async function handler(req, res) {
   const { benefit = '', locality = '', caseType = '1' } = req.query;
 
   const cleanLocality = locality.split(',')[0].trim();
-  let cleanBenefit = benefit.trim().toUpperCase();
-  const primaryCase = caseType === '2' ? '2' : '1';
-  const secondaryCase = primaryCase === '1' ? '2' : '1';
+  const upperLocality = cleanLocality.toUpperCase();
+  const provinceCode = CITY_TO_PROVINCE[upperLocality] || '';
 
-  // Jeśli AI zwróci ogólne hasło typu SOR / PORADNIA / 112, zamień na realne świadczenie z kolejki NFZ
+  let cleanBenefit = benefit.trim().toUpperCase();
+  const cType = caseType === '2' ? '2' : '1';
+
   if (!cleanBenefit || cleanBenefit === 'PORADNIA' || cleanBenefit === 'SOR' || cleanBenefit === '112') {
     cleanBenefit = 'CHIRURG';
   }
-
-  const benefitVariants = [cleanBenefit];
-  if (cleanBenefit.length > 6) benefitVariants.push(cleanBenefit.slice(0, -1));
-  if (cleanBenefit.length > 8) benefitVariants.push(cleanBenefit.slice(0, 6));
+  if (cleanBenefit.length > 6) {
+    cleanBenefit = cleanBenefit.slice(0, -1); // Od razu rdzeń słowa, np. ORTOPEDA -> ORTOPED
+  }
 
   function mapNfzItems(json) {
     return (json.data || []).map((entry) => {
       const a = entry.attributes || {};
+      const avgDays = a.statistics?.['provider-data']?.['average-period'];
+      const rawDate = a.dates?.date || null;
+
       return {
         id: entry.id,
         benefit: a.benefit || 'Świadczenie NFZ',
@@ -26,7 +48,8 @@ module.exports = async function handler(req, res) {
         address: a.address || '',
         locality: a.locality || '',
         phone: a.phone || null,
-        date: a.dates?.date || null,
+        rawDate,
+        avgDays: typeof avgDays === 'number' && avgDays > 0 ? Math.round(avgDays) : null,
         dateUpdated: a.dates?.['date-situation-as-at'] || null,
         latitude: typeof a.latitude === 'number' ? a.latitude : null,
         longitude: typeof a.longitude === 'number' ? a.longitude : null,
@@ -37,86 +60,72 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  async function fetchForCase(bVariant, cType) {
-    const baseQuery = { case: cType, benefit: bVariant };
-    if (cleanLocality.length >= 3) {
-      baseQuery.locality = cleanLocality;
+  async function singleFetch(paramsObj) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    try {
+      const p = new URLSearchParams({ ...paramsObj, page: '1', limit: '25', format: 'json' });
+      const r = await fetch(`https://api.nfz.gov.pl/app-itl-api/queues?${p.toString()}`, {
+        headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' },
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      if (!r.ok) return [];
+      const j = await r.json();
+      return mapNfzItems(j);
+    } catch (_) {
+      clearTimeout(timeout);
+      return [];
     }
-
-    const pages = await Promise.all([
-      fetch(`https://api.nfz.gov.pl/app-itl-api/queues?${new URLSearchParams({ ...baseQuery, page: '1', limit: '25', format: 'json' })}`, {
-        headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' }
-      }),
-      fetch(`https://api.nfz.gov.pl/app-itl-api/queues?${new URLSearchParams({ ...baseQuery, page: '2', limit: '25', format: 'json' })}`, {
-        headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' }
-      }).catch(() => null),
-      fetch(`https://api.nfz.gov.pl/app-itl-api/queues?${new URLSearchParams({ ...baseQuery, page: '3', limit: '25', format: 'json' })}`, {
-        headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' }
-      }).catch(() => null)
-    ]);
-
-    let collected = [];
-    for (const p of pages) {
-      if (p && p.ok) {
-        const j = await p.json();
-        collected.push(...mapNfzItems(j));
-      }
-    }
-    return collected;
   }
 
   try {
-    let bestItemsWithoutDates = [];
+    // 1. Szybkie zapytanie dla miasta
+    const cityQuery = { case: cType, benefit: cleanBenefit };
+    if (cleanLocality.length >= 3) cityQuery.locality = cleanLocality;
+    if (provinceCode) cityQuery.province = provinceCode;
 
-    for (const bVariant of benefitVariants) {
-      // 1. Pobierz dla wybranego trybu (stabilny/pilny)
-      let items = await fetchForCase(bVariant, primaryCase);
+    let items = await singleFetch(cityQuery);
 
-      // 2. Jeśli brak placówek z datą, sprawdź też drugi tryb (pilny/stabilny) dla tego samego miasta
-      const hasAnyDate = items.some((i) => Boolean(i.date));
-      if (!hasAnyDate) {
-        const extraItems = await fetchForCase(bVariant, secondaryCase);
-        items = [...items, ...extraItems];
-      }
-
-      if (items.length > 0) {
-        // Deduplikacja (zachowaj wpis z datą, jeśli ten sam punkt występuje dwa razy)
-        items.sort((a, b) => {
-          if (a.date && b.date) return a.date.localeCompare(b.date);
-          if (a.date) return -1;
-          if (b.date) return 1;
-          return 0;
-        });
-
-        const seen = new Set();
-        const uniqueItems = items.filter((item) => {
-          const key = `${item.provider.toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9]/g, '')}|${item.address.toUpperCase().trim()}`;
-          if (seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        });
-
-        const withDates = uniqueItems.filter((i) => Boolean(i.date));
-        if (withDates.length > 0) {
-          return res.status(200).json({
-            items: withDates.slice(0, 20),
-            fetchedAt: new Date().toISOString()
-          });
-        }
-
-        if (bestItemsWithoutDates.length === 0) {
-          bestItemsWithoutDates = uniqueItems;
-        }
-      }
+    // 2. Jeśli w samym mieście brak dat (lub brak wyników), maksymalnie 1 dodatkowe zapytanie na województwo
+    if (!items.some((i) => i.rawDate) && provinceCode) {
+      const provItems = await singleFetch({
+        case: cType,
+        benefit: cleanBenefit,
+        province: provinceCode
+      });
+      items = [...items, ...provItems];
     }
 
-    const fallbackFormatted = bestItemsWithoutDates.slice(0, 20).map((i) => ({
+    // Deduplikacja i sortowanie
+    const seen = new Set();
+    const unique = items.filter((item) => {
+      const key = `${item.provider.toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9]/g, '')}|${item.address.toUpperCase().trim()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    unique.sort((a, b) => {
+      const aInCity = a.locality.toUpperCase() === upperLocality ? 1 : 0;
+      const bInCity = b.locality.toUpperCase() === upperLocality ? 1 : 0;
+      if (a.rawDate && b.rawDate) {
+        if (aInCity !== bInCity) return bInCity - aInCity;
+        return a.rawDate.localeCompare(b.rawDate);
+      }
+      if (a.rawDate) return -1;
+      if (b.rawDate) return 1;
+      return bInCity - aInCity;
+    });
+
+    const withDates = unique.filter((i) => Boolean(i.rawDate));
+    const finalList = (withDates.length > 0 ? withDates : unique).slice(0, 15).map((i) => ({
       ...i,
-      date: i.date || 'Brak danych w NFZ — zadzwoń'
+      date: i.rawDate || (i.avgDays ? `Śr. czas: ~${i.avgDays} dni` : 'Brak daty w NFZ — zadzwoń')
     }));
 
     return res.status(200).json({
-      items: fallbackFormatted,
+      items: finalList,
       fetchedAt: new Date().toISOString()
     });
   } catch (err) {
