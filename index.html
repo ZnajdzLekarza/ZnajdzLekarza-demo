@@ -3,20 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZnajdźLekarza.pl — Inteligentny Wyszukiwacz Terminów NFZ i Leków</title>
+  <title>ZnajdźLekarza</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-obsidian: #050507;
-      --glass-bg: rgba(255, 255, 255, 0.035);
-      --glass-bg-hover: rgba(255, 255, 255, 0.06);
-      --glass-border: rgba(255, 255, 255, 0.09);
+      --bg-page: #050506;
+      --bg-gradient: radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 45%),
+                     radial-gradient(circle at 85% 100%, rgba(255, 255, 255, 0.04) 0%, transparent 45%);
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --text-subtle: #6b7280;
+      --glass-bg: rgba(255, 255, 255, 0.04);
+      --glass-border: rgba(255, 255, 255, 0.1);
       --glass-highlight: rgba(255, 255, 255, 0.16);
-      --accent-cyan: #38bdf8;
-      --accent-emerald: #34d399;
+      --input-bg: rgba(0, 0, 0, 0.55);
+      --btn-primary-bg: #ffffff;
+      --btn-primary-text: #050506;
+      --btn-secondary-bg: rgba(255, 255, 255, 0.07);
+      --btn-secondary-hover: rgba(255, 255, 255, 0.14);
+      --tab-bg: rgba(0, 0, 0, 0.45);
+      --tab-active-bg: rgba(255, 255, 255, 0.14);
+      --shadow-glass: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    html.light {
+      --bg-page: #f3f4f6;
+      --bg-gradient: radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 50%),
+                     radial-gradient(circle at 85% 100%, rgba(209, 213, 219, 0.5) 0%, transparent 50%);
+      --text-main: #09090b;
+      --text-muted: #52525b;
+      --text-subtle: #71717a;
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-border: rgba(0, 0, 0, 0.08);
+      --glass-highlight: rgba(255, 255, 255, 0.95);
+      --input-bg: rgba(255, 255, 255, 0.8);
+      --btn-primary-bg: #09090b;
+      --btn-primary-text: #ffffff;
+      --btn-secondary-bg: rgba(0, 0, 0, 0.05);
+      --btn-secondary-hover: rgba(0, 0, 0, 0.1);
+      --tab-bg: rgba(0, 0, 0, 0.05);
+      --tab-active-bg: #ffffff;
+      --shadow-glass: 0 10px 30px rgba(0, 0, 0, 0.06);
     }
 
     * {
@@ -24,384 +54,308 @@
     }
 
     body {
-      background-color: var(--bg-obsidian);
-      color: #f4f4f6;
+      background-color: var(--bg-page);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
-      position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Ambient Liquid Orbs */
-    .ambient-orb-1 {
-      position: fixed;
-      top: -140px;
-      left: -120px;
-      width: 520px;
-      height: 520px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(5, 5, 7, 0) 70%);
-      filter: blur(40px);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .ambient-orb-2 {
-      position: fixed;
-      bottom: -180px;
-      right: -120px;
-      width: 560px;
-      height: 560px;
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.13) 0%, rgba(5, 5, 7, 0) 70%);
-      filter: blur(50px);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Liquid Glass Panels */
     .liquid-glass {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.018) 100%);
-      backdrop-filter: blur(28px) saturate(160%);
-      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--glass-border);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 0 var(--glass-highlight);
+      box-shadow: var(--shadow-glass), inset 0 1px 0 0 var(--glass-highlight);
     }
 
     .liquid-card {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.048) 0%, rgba(255, 255, 255, 0.015) 100%);
-      backdrop-filter: blur(22px) saturate(150%);
-      -webkit-backdrop-filter: blur(22px) saturate(150%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background 0.25s ease;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass), inset 0 1px 0 0 var(--glass-highlight);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+      will-change: transform;
     }
 
     .liquid-card:hover {
       transform: translateY(-2px);
-      border-color: rgba(56, 189, 248, 0.32);
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border-color: var(--text-muted);
     }
 
     .liquid-input {
-      background: rgba(10, 10, 14, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+      transition: border-color 0.15s ease;
+    }
+
+    .liquid-input::placeholder {
+      color: var(--text-subtle);
     }
 
     .liquid-input:focus {
       outline: none;
-      border-color: rgba(56, 189, 248, 0.5);
-      box-shadow:
-        inset 0 2px 6px rgba(0, 0, 0, 0.55),
-        0 0 0 3px rgba(56, 189, 248, 0.12);
+      border-color: var(--text-main);
     }
 
-    .liquid-btn-primary {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.9) 0%, rgba(14, 165, 233, 0.85) 100%);
-      color: #030712;
-      box-shadow:
-        0 8px 25px rgba(14, 165, 233, 0.32),
-        inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      transition: all 0.2s ease;
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
-    .liquid-btn-primary:hover:not(:disabled) {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-      box-shadow:
-        0 12px 30px rgba(14, 165, 233, 0.42),
-        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.9;
     }
 
-    .liquid-btn-primary:disabled {
-      opacity: 0.55;
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .liquid-pill {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: all 0.2s ease;
+    .btn-secondary {
+      background: var(--btn-secondary-bg);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+      transition: background-color 0.15s ease;
     }
 
-    .liquid-pill:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.18);
+    .btn-secondary:hover {
+      background: var(--btn-secondary-hover);
+    }
+
+    .tab-container {
+      background: var(--tab-bg);
+      border: 1px solid var(--glass-border);
     }
 
     .tab-active {
-      background: rgba(255, 255, 255, 0.11);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      background: var(--tab-active-bg);
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
 
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #050507;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 9999px;
-    }
+    .text-muted { color: var(--text-muted); }
+    .text-subtle { color: var(--text-subtle); }
+    .border-soft { border-color: var(--glass-border); }
   </style>
+  <script>
+    // Zastosuj zapisany motyw przed wyrenderowaniem strony
+    (function() {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      }
+    })();
+  </script>
 </head>
-<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
-  <div class="ambient-orb-1"></div>
-  <div class="ambient-orb-2"></div>
-
-  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-    <!-- Top Glass Navbar -->
-    <header class="liquid-glass rounded-2xl px-4 sm:px-6 py-3.5 mb-8 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400/25 to-indigo-500/20 border border-sky-400/30 flex items-center justify-center shadow-inner">
-          <svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-lg font-semibold tracking-tight text-white">Znajdź<span class="text-sky-400">Lekarza</span></span>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-400/10 text-sky-300 border border-sky-400/20">AI + NFZ Live</span>
-          </div>
-          <p class="text-xs text-zinc-400 hidden sm:block">Szybka analiza objawów i najszybsze terminy na NFZ</p>
-        </div>
+<body class="antialiased">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- Clean Navbar -->
+    <header class="liquid-glass rounded-2xl px-4 sm:px-5 py-3 mb-8 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl btn-primary flex items-center justify-center font-bold text-lg leading-none">+</div>
+        <span class="text-base sm:text-lg font-semibold tracking-tight">ZnajdźLekarza</span>
       </div>
 
-      <!-- Mode Switcher -->
-      <nav class="flex items-center p-1 rounded-xl bg-black/50 border border-white/10">
-        <button id="tab-doctors" onclick="switchTab('doctors')" class="tab-active px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-2">
-          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      <div class="flex items-center gap-2">
+        <nav class="tab-container flex items-center p-1 rounded-xl">
+          <button id="tab-doctors" onclick="switchTab('doctors')" class="tab-active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors">
+            Lekarze
+          </button>
+          <button id="tab-drugs" onclick="switchTab('drugs')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:opacity-80 transition-colors">
+            Leki
+          </button>
+        </nav>
+
+        <!-- Theme Toggle -->
+        <button
+          id="btn-theme"
+          onclick="toggleTheme()"
+          aria-label="Zmień motyw"
+          class="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+        >
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
-          Terminy NFZ
-        </button>
-        <button id="tab-drugs" onclick="switchTab('drugs')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition-all flex items-center gap-2">
-          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
-          Baza Leków
         </button>
-      </nav>
+      </div>
     </header>
 
-    <!-- SECTION 1: DOCTORS & NFZ QUEUES -->
+    <!-- SECTION 1: DOCTORS -->
     <main id="section-doctors" class="space-y-6">
-      <section class="liquid-glass rounded-3xl p-5 sm:p-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-          <!-- City / GPS -->
+      <section class="liquid-glass rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="md:col-span-2">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">Twoja lokalizacja</label>
+            <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-2">Lokalizacja</label>
             <div class="relative flex items-center">
-              <span class="absolute left-3.5 text-sky-400">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </span>
               <input
                 id="input-locality"
                 type="text"
                 value="Gdańsk"
-                placeholder="Wpisz miasto, np. Gdańsk, Warszawa, Kraków..."
-                class="liquid-input w-full rounded-xl pl-10 pr-24 py-3 text-sm text-white placeholder-zinc-500"
+                placeholder="Wpisz miasto..."
+                class="liquid-input w-full rounded-xl pl-4 pr-20 py-3 text-sm"
               />
               <button
                 type="button"
                 onclick="detectLocation()"
                 id="btn-gps"
-                class="absolute right-2 px-3 py-1.5 rounded-lg bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/30 text-sky-300 text-xs font-medium transition-all flex items-center gap-1.5"
+                class="btn-secondary absolute right-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
               >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
                 GPS
               </button>
             </div>
           </div>
 
-          <!-- Radius Filter -->
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">Promień szukania</label>
-            <select id="select-radius" class="liquid-input w-full rounded-xl px-3.5 py-3 text-sm text-white appearance-none cursor-pointer">
-              <option value="0" class="bg-zinc-950">Całe miasto / okolica</option>
-              <option value="5" class="bg-zinc-950">Do 5 km od GPS</option>
-              <option value="15" class="bg-zinc-950">Do 15 km od GPS</option>
-              <option value="30" class="bg-zinc-950">Do 30 km od GPS</option>
+            <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-2">Promień</label>
+            <select id="select-radius" class="liquid-input w-full rounded-xl px-3.5 py-3 text-sm cursor-pointer">
+              <option value="0" class="bg-zinc-900 text-white">Całe miasto</option>
+              <option value="5" class="bg-zinc-900 text-white">Do 5 km</option>
+              <option value="15" class="bg-zinc-900 text-white">Do 15 km</option>
+              <option value="30" class="bg-zinc-900 text-white">Do 30 km</option>
             </select>
           </div>
         </div>
 
-        <!-- Symptoms Input -->
-        <div class="mb-5">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">Opisz objawy lub wpisz specjalizację</label>
+        <div>
+          <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-2">Objawy lub specjalizacja</label>
           <textarea
             id="input-symptoms"
             rows="2"
-            placeholder="Np. ból kolana po bieganiu, kołatanie serca, ból ucha, pogorszenie wzroku..."
-            class="liquid-input w-full rounded-2xl p-4 text-sm sm:text-base text-white placeholder-zinc-500 resize-none"
+            placeholder="Opisz krótko objawy lub wpisz lekarza..."
+            class="liquid-input w-full rounded-2xl p-4 text-sm sm:text-base resize-none"
           ></textarea>
         </div>
 
-        <!-- Quick Examples & Info Pill -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs text-zinc-500 mr-1">Przykłady:</span>
-            <button type="button" onclick="setSymptom('Ból ucha i zatkane ucho od 2 dni')" class="liquid-pill px-3 py-1.5 rounded-full text-xs text-zinc-300">👂 Ból ucha</button>
-            <button type="button" onclick="setSymptom('Skręcone kolano i obrzęk stawu')" class="liquid-pill px-3 py-1.5 rounded-full text-xs text-zinc-300">🦵 Kolano</button>
-            <button type="button" onclick="setSymptom('Kołatanie serca i zawroty głowy')" class="liquid-pill px-3 py-1.5 rounded-full text-xs text-zinc-300">❤️ Kardiolog</button>
-            <button type="button" onclick="setSymptom('Silny ból w klatce piersiowej i duszność')" class="liquid-pill px-3 py-1.5 rounded-full text-xs text-rose-300 border-rose-500/20">🚨 Test 112</button>
-          </div>
-
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-[11px] font-medium text-emerald-300">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Wyłącznie placówki NFZ • Sortowanie od najszybszych
-          </div>
-        </div>
-
-        <!-- Action Button -->
         <button
           id="btn-search-doctors"
           onclick="searchDoctors()"
-          class="liquid-btn-primary w-full py-3.5 px-6 rounded-2xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 cursor-pointer"
+          class="btn-primary w-full py-3.5 px-6 rounded-2xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
         >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <span>Znajdź najszybszy termin na NFZ</span>
+          <span>Szukaj najszybszych terminów</span>
         </button>
       </section>
 
-      <!-- Error Alert -->
-      <div id="doctors-error" class="hidden liquid-glass border-rose-500/40 bg-rose-950/30 rounded-2xl p-4 text-sm text-rose-200 flex items-center gap-3">
-        <svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <span id="doctors-error-text"></span>
-      </div>
+      <!-- Error -->
+      <div id="doctors-error" class="hidden liquid-glass border-red-500/40 rounded-2xl p-4 text-sm text-red-400"></div>
 
-      <!-- Emergency 112 Banner -->
-      <div id="emergency-banner" class="hidden liquid-glass border-rose-500/50 bg-gradient-to-r from-rose-950/60 to-red-950/40 rounded-3xl p-6">
+      <!-- Emergency 112 -->
+      <div id="emergency-banner" class="hidden liquid-glass border-red-500/50 rounded-3xl p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center shrink-0">
-              <span class="text-2xl">🚑</span>
-            </div>
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Stan nagły — zagrożenie życia lub zdrowia</span>
-              <h2 class="text-lg font-bold text-white mt-0.5">Nie czekaj w kolejce do poradni — wezwij pomoc!</h2>
-              <p id="emergency-summary" class="text-sm text-rose-100/90 mt-1"></p>
-            </div>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-red-500">Stan nagły</span>
+            <h2 class="text-lg font-bold mt-0.5">Wezwij natychmiastową pomoc</h2>
+            <p id="emergency-summary" class="text-sm text-muted mt-1"></p>
           </div>
-          <a href="tel:112" class="px-6 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm text-center shadow-lg shadow-rose-500/30 shrink-0 transition-all">
-            📞 Zadzwoń 112 / SOR
+          <a href="tel:112" class="px-6 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm text-center shrink-0 transition-colors">
+            Zadzwoń 112
           </a>
         </div>
       </div>
 
-      <!-- AI Triage Card -->
-      <div id="ai-triage-card" class="hidden liquid-glass rounded-3xl p-6 border-sky-400/25">
-        <div class="flex items-start gap-4">
-          <div class="w-11 h-11 rounded-2xl bg-sky-400/15 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-300">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <div class="flex-1">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Wstępna analiza AI</span>
-              <span id="ai-nfz-tag" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-400"></span>
-            </div>
-            <h2 id="ai-specialist-name" class="text-xl font-bold text-white mt-1"></h2>
-            <p id="ai-summary" class="text-sm text-zinc-300 mt-1.5 leading-relaxed"></p>
-          </div>
-        </div>
+      <!-- Recommendation Card -->
+      <div id="ai-triage-card" class="hidden liquid-glass rounded-3xl p-6">
+        <span class="text-[11px] font-medium uppercase tracking-wider text-muted">Zalecana poradnia</span>
+        <h2 id="ai-specialist-name" class="text-xl font-bold mt-1"></h2>
+        <p id="ai-summary" class="text-sm text-muted mt-1.5 leading-relaxed"></p>
       </div>
 
-      <!-- NFZ Results Grid -->
+      <!-- Results Grid -->
       <div id="nfz-results-wrapper" class="hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <h3 class="text-base font-semibold text-white flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            Placówki NFZ (posortowane od najszybszych)
-          </h3>
-          <span id="results-count" class="text-xs text-zinc-400"></span>
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-semibold">Najbliższe terminy</h3>
+          <span id="results-count" class="text-xs text-muted"></span>
         </div>
-
         <div id="nfz-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </main>
 
-    <!-- SECTION 2: DRUGS DATABASE -->
+    <!-- SECTION 2: DRUGS -->
     <section id="section-drugs" class="hidden space-y-6">
-      <div class="liquid-glass rounded-3xl p-5 sm:p-8">
-        <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">Nazwa leku lub substancji czynnej</label>
+      <div class="liquid-glass rounded-3xl p-5 sm:p-7">
+        <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-2">Nazwa leku lub substancji</label>
         <div class="flex flex-col sm:flex-row gap-3">
           <input
             id="input-drug"
             type="text"
-            placeholder="Np. Augmentin, Polprazol, Ibuprom, Metformax..."
+            placeholder="Wpisz nazwę leku..."
             onkeydown="if(event.key==='Enter') searchDrug()"
-            class="liquid-input flex-1 rounded-2xl px-4 py-3.5 text-sm sm:text-base text-white placeholder-zinc-500"
+            class="liquid-input flex-1 rounded-2xl px-4 py-3.5 text-sm sm:text-base"
           />
           <button
             id="btn-search-drug"
             onclick="searchDrug()"
-            class="liquid-btn-primary px-7 py-3.5 rounded-2xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+            class="btn-primary px-7 py-3.5 rounded-2xl font-semibold text-sm sm:text-base cursor-pointer"
           >
-            <span>Sprawdź lek</span>
+            Sprawdź
           </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 mt-4">
-          <span class="text-xs text-zinc-500 mr-1">Popularne:</span>
-          <button type="button" onclick="quickDrug('Augmentin')" class="liquid-pill px-3 py-1 rounded-full text-xs text-zinc-300">Augmentin</button>
-          <button type="button" onclick="quickDrug('Polprazol')" class="liquid-pill px-3 py-1 rounded-full text-xs text-zinc-300">Polprazol</button>
-          <button type="button" onclick="quickDrug('Ketonal')" class="liquid-pill px-3 py-1 rounded-full text-xs text-zinc-300">Ketonal</button>
-          <button type="button" onclick="quickDrug('Euthyrox')" class="liquid-pill px-3 py-1 rounded-full text-xs text-zinc-300">Euthyrox</button>
         </div>
       </div>
 
-      <div id="drug-error" class="hidden liquid-glass border-rose-500/40 bg-rose-950/30 rounded-2xl p-4 text-sm text-rose-200"></div>
+      <div id="drug-error" class="hidden liquid-glass border-red-500/40 rounded-2xl p-4 text-sm text-red-400"></div>
 
-      <div id="drug-result-card" class="hidden liquid-glass rounded-3xl p-6 sm:p-8 space-y-6">
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-5">
+      <div id="drug-result-card" class="hidden liquid-glass rounded-3xl p-6 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-soft pb-5">
           <div>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Karta leku (AI Farmaceuta)</span>
-            <h2 id="drug-name" class="text-2xl font-bold text-white mt-1"></h2>
-            <p class="text-sm text-zinc-400 mt-1">Substancja czynna: <span id="drug-substance" class="text-sky-300 font-medium"></span></p>
+            <h2 id="drug-name" class="text-2xl font-bold"></h2>
+            <p class="text-sm text-muted mt-1">Substancja czynna: <span id="drug-substance" class="font-medium" style="color: var(--text-main);"></span></p>
           </div>
-          <div class="px-4 py-2 rounded-2xl bg-emerald-400/10 border border-emerald-400/25 text-right">
-            <span class="block text-[10px] uppercase tracking-wider text-emerald-300/80">Refundacja NFZ</span>
-            <span id="drug-reimbursement" class="text-sm font-semibold text-emerald-300"></span>
+          <div class="px-3.5 py-2 rounded-xl btn-secondary text-right">
+            <span class="block text-[10px] uppercase tracking-wider text-muted">Refundacja</span>
+            <span id="drug-reimbursement" class="text-xs sm:text-sm font-semibold"></span>
           </div>
         </div>
 
         <div>
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Działanie i zastosowanie</h3>
-          <p id="drug-usage" class="text-sm sm:text-base text-zinc-200 leading-relaxed"></p>
+          <h3 class="text-xs font-medium uppercase tracking-wider text-muted mb-2">Zastosowanie</h3>
+          <p id="drug-usage" class="text-sm sm:text-base leading-relaxed"></p>
         </div>
 
         <div>
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">Tańsze zamienniki (ta sama substancja czynna)</h3>
+          <h3 class="text-xs font-medium uppercase tracking-wider text-muted mb-3">Zamienniki</h3>
           <div id="drug-substitutes" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
     </section>
-
-    <footer class="mt-12 text-center text-xs text-zinc-600">
-      Dane kolejkowe pobierane na żywo z oficjalnego Informatora o Terminach Leczenia NFZ • Informacje AI mają charakter pomocniczy.
-    </footer>
   </div>
 
   <script>
     let userCoords = null;
+
+    function updateThemeIcons() {
+      const isLight = document.documentElement.classList.contains('light');
+      document.getElementById('icon-sun').classList.toggle('hidden', !isLight);
+      document.getElementById('icon-moon').classList.toggle('hidden', isLight);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('light')) {
+        html.classList.remove('light');
+        html.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        localStorage.setItem('theme', 'light');
+      }
+      updateThemeIcons();
+    }
+
+    updateThemeIcons();
 
     function switchTab(tab) {
       const docSec = document.getElementById('section-doctors');
@@ -413,38 +367,25 @@
         docSec.classList.remove('hidden');
         drugSec.classList.add('hidden');
         tabDoc.classList.add('tab-active');
-        tabDoc.classList.remove('text-zinc-400');
+        tabDoc.classList.remove('text-muted');
         tabDrug.classList.remove('tab-active');
-        tabDrug.classList.add('text-zinc-400');
+        tabDrug.classList.add('text-muted');
       } else {
         docSec.classList.add('hidden');
         drugSec.classList.remove('hidden');
         tabDrug.classList.add('tab-active');
-        tabDrug.classList.remove('text-zinc-400');
+        tabDrug.classList.remove('text-muted');
         tabDoc.classList.remove('tab-active');
-        tabDoc.classList.add('text-zinc-400');
+        tabDoc.classList.add('text-muted');
       }
     }
 
-    function setSymptom(text) {
-      document.getElementById('input-symptoms').value = text;
-    }
-
-    function quickDrug(name) {
-      document.getElementById('input-drug').value = name;
-      searchDrug();
-    }
-
-    // GPS Geolocation + Reverse Geocoding
     function detectLocation() {
       const btn = document.getElementById('btn-gps');
       const input = document.getElementById('input-locality');
-      if (!navigator.geolocation) {
-        alert('Twoja przeglądarka nie obsługuje geolokalizacji GPS.');
-        return;
-      }
+      if (!navigator.geolocation) return;
 
-      btn.innerHTML = '<span>Szukam...</span>';
+      btn.textContent = '...';
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           userCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
@@ -454,17 +395,15 @@
             const city = data.address?.city || data.address?.town || data.address?.village || data.address?.municipality || '';
             if (city) input.value = city;
           } catch (_) {}
-          btn.innerHTML = '<span>✓ GPS</span>';
+          btn.textContent = '✓ GPS';
         },
         () => {
-          btn.innerHTML = '<span>GPS</span>';
-          alert('Nie udało się pobrać lokalizacji. Wpisz miasto ręcznie.');
+          btn.textContent = 'GPS';
         },
         { timeout: 6000 }
       );
     }
 
-    // Haversine distance in km
     function calcDistanceKm(lat1, lon1, lat2, lon2) {
       if (typeof lat1 !== 'number' || typeof lon1 !== 'number' || typeof lat2 !== 'number' || typeof lon2 !== 'number') return null;
       const R = 6371;
@@ -477,43 +416,33 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // Parse wait time into sortable numeric score (lower = faster appointment)
     function getWaitScore(item) {
-      if (typeof item.avgDays === 'number' && item.avgDays > 0) {
-        return item.avgDays;
-      }
+      if (typeof item.avgDays === 'number' && item.avgDays > 0) return item.avgDays;
       const d = (item.rawDate || item.date || '').toString().trim();
 
-      // Format YYYY-MM-DD
       const isoMatch = d.match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (isoMatch) {
         const target = new Date(`${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}T00:00:00`);
-        const diffDays = Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
-        return Math.max(0, diffDays);
+        return Math.max(0, Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24)));
       }
 
-      // Format DD.MM.YYYY
       const plMatch = d.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
       if (plMatch) {
         const target = new Date(`${plMatch[3]}-${plMatch[2]}-${plMatch[1]}T00:00:00`);
-        const diffDays = Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
-        return Math.max(0, diffDays);
+        return Math.max(0, Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24)));
       }
 
-      // Format "~13 dni"
       const daysMatch = d.match(/~?(\d+)\s*dni/i);
-      if (daysMatch) {
-        return parseInt(daysMatch[1], 10);
-      }
+      if (daysMatch) return parseInt(daysMatch[1], 10);
 
-      return 999999; // Unknown date goes to the bottom
+      return 999999;
     }
 
     function formatDisplayDate(raw) {
-      if (!raw) return 'Brak daty w NFZ — zadzwoń';
+      if (!raw) return 'Zadzwoń po termin';
       const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (iso) return `${iso[3]}.${iso[2]}.${iso[1]}`;
-      return raw;
+      return raw.replace(/w NFZ/gi, '').replace(/\s+—\s+/, ' • ').trim();
     }
 
     async function searchDoctors() {
@@ -523,7 +452,6 @@
 
       const btn = document.getElementById('btn-search-doctors');
       const errBox = document.getElementById('doctors-error');
-      const errText = document.getElementById('doctors-error-text');
       const emergBanner = document.getElementById('emergency-banner');
       const aiCard = document.getElementById('ai-triage-card');
       const resultsWrap = document.getElementById('nfz-results-wrapper');
@@ -535,32 +463,22 @@
       resultsWrap.classList.add('hidden');
 
       if (!symptoms) {
-        errText.textContent = 'Wpisz swoje objawy lub nazwę specjalizacji (np. ból ucha, ortopeda).';
+        errBox.textContent = 'Wpisz objawy lub nazwę specjalizacji.';
         errBox.classList.remove('hidden');
         return;
       }
 
       btn.disabled = true;
-      btn.innerHTML = `
-        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-        </svg>
-        <span>Analizuję objawy i szukam terminów NFZ...</span>
-      `;
+      btn.textContent = 'Szukam...';
 
       try {
-        // 1. AI Triage
         const aiRes = await fetch('/api/ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'triage', query: symptoms })
         });
         const aiData = await aiRes.json();
-
-        if (!aiRes.ok) {
-          throw new Error(aiData.error || 'Błąd analizy AI');
-        }
+        if (!aiRes.ok) throw new Error(aiData.error || 'Błąd analizy');
 
         if (aiData.isEmergency) {
           document.getElementById('emergency-summary').textContent = aiData.summary;
@@ -570,10 +488,8 @@
 
         document.getElementById('ai-specialist-name').textContent = aiData.specialistName;
         document.getElementById('ai-summary').textContent = aiData.summary;
-        document.getElementById('ai-nfz-tag').textContent = `Kod NFZ: ${aiData.nfzKeyword}`;
         aiCard.classList.remove('hidden');
 
-        // 2. NFZ Query (always caseType=1 standard NFZ queue)
         const nfzParams = new URLSearchParams({
           benefit: aiData.nfzKeyword,
           locality,
@@ -582,14 +498,10 @@
 
         const nfzRes = await fetch(`/api/nfz?${nfzParams.toString()}`);
         const nfzData = await nfzRes.json();
-
-        if (!nfzRes.ok) {
-          throw new Error(nfzData.error || 'Błąd pobierania danych NFZ');
-        }
+        if (!nfzRes.ok) throw new Error(nfzData.error || 'Błąd pobierania terminów');
 
         let items = Array.isArray(nfzData.items) ? nfzData.items : [];
 
-        // Optional GPS Radius filtering if coordinates are available
         if (radiusKm > 0 && userCoords) {
           const filtered = items.filter((item) => {
             const dist = calcDistanceKm(userCoords.lat, userCoords.lon, item.latitude, item.longitude);
@@ -603,16 +515,15 @@
           });
         }
 
-        // Strict frontend sorting: fastest appointments first
         items.sort((a, b) => getWaitScore(a) - getWaitScore(b));
 
         resultsGrid.innerHTML = '';
-        document.getElementById('results-count').textContent = `Znaleziono: ${items.length} placówek NFZ`;
+        document.getElementById('results-count').textContent = `${items.length} placówek`;
 
         if (items.length === 0) {
           resultsGrid.innerHTML = `
-            <div class="md:col-span-2 liquid-card rounded-2xl p-6 text-center text-sm text-zinc-400">
-              Brak dostępnych poradni dla hasła <strong class="text-white">${aiData.nfzKeyword}</strong> w lokalizacji <strong class="text-white">${locality || 'wybranej'}</strong>. Spróbuj wpisać większe miasto obok.
+            <div class="md:col-span-2 liquid-card rounded-2xl p-6 text-center text-sm text-muted">
+              Brak dostępnych placówek w wybranej lokalizacji.
             </div>
           `;
         } else {
@@ -623,47 +534,30 @@
             const phoneClean = item.phone ? item.phone.replace(/[^+\d]/g, '') : '';
 
             const badges = [];
-            if (item.elevator) badges.push('🛗 Winda');
-            if (item.ramp) badges.push('♿ Podjazd');
-            if (item.toilet) badges.push('🚻 Toaleta');
-            if (typeof item._distanceKm === 'number') badges.push(`📍 ${item._distanceKm.toFixed(1)} km`);
+            if (item.elevator) badges.push('Winda');
+            if (item.ramp) badges.push('Podjazd');
+            if (item.toilet) badges.push('Toaleta');
+            if (typeof item._distanceKm === 'number') badges.push(`${item._distanceKm.toFixed(1)} km`);
 
             const card = document.createElement('article');
-            card.className = `liquid-card rounded-3xl p-5 flex flex-col justify-between gap-4 ${isFastest ? 'border-emerald-400/40' : ''}`;
+            card.className = 'liquid-card rounded-3xl p-5 flex flex-col justify-between gap-4';
             card.innerHTML = `
               <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-400/10 text-sky-300 border border-sky-400/20">
-                    NFZ • Bezpłatnie
-                  </span>
-                  ${isFastest ? `
-                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
-                      ⚡ Najszybszy termin
-                    </span>
-                  ` : ''}
-                </div>
-
-                <h4 class="text-base font-bold text-white leading-snug line-clamp-2">${item.provider}</h4>
-                <p class="text-xs font-medium text-sky-300/90 mt-1">${item.place || item.benefit}</p>
-
-                <p class="text-xs text-zinc-400 mt-2.5 flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 text-zinc-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  </svg>
-                  <span>${item.address}${item.locality ? `, ${item.locality}` : ''}</span>
-                </p>
-
+                ${isFastest ? `<span class="inline-block mb-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold btn-primary">Najszybszy</span>` : ''}
+                <h4 class="text-base font-semibold leading-snug line-clamp-2">${item.provider}</h4>
+                <p class="text-xs text-muted mt-1">${item.place || item.benefit}</p>
+                <p class="text-xs text-subtle mt-2">${item.address}${item.locality ? `, ${item.locality}` : ''}</p>
                 ${badges.length > 0 ? `
                   <div class="flex flex-wrap gap-1.5 mt-3">
-                    ${badges.map(b => `<span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] text-[11px] text-zinc-400">${b}</span>`).join('')}
+                    ${badges.map(b => `<span class="px-2 py-0.5 rounded-md btn-secondary text-[11px] text-muted">${b}</span>`).join('')}
                   </div>
                 ` : ''}
               </div>
 
-              <div class="pt-3.5 border-t border-white/[0.08] flex items-center justify-between gap-3">
+              <div class="pt-3.5 border-t border-soft flex items-center justify-between gap-3">
                 <div>
-                  <span class="block text-[10px] uppercase tracking-wider text-zinc-500">Najbliższy termin</span>
-                  <span class="text-sm font-bold ${isFastest ? 'text-emerald-300' : 'text-white'}">${displayDate}</span>
+                  <span class="block text-[10px] uppercase tracking-wider text-subtle">Termin</span>
+                  <span class="text-sm font-semibold">${displayDate}</span>
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
@@ -671,14 +565,14 @@
                     href="https://www.google.com/maps/search/?api=1&query=${mapQuery}"
                     target="_blank"
                     rel="noopener"
-                    class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-200 transition-all"
+                    class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium"
                   >
                     Mapa
                   </a>
                   ${phoneClean ? `
                     <a
                       href="tel:${phoneClean}"
-                      class="px-3.5 py-2 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-400/35 text-xs font-semibold text-sky-200 transition-all"
+                      class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold"
                     >
                       Zadzwoń
                     </a>
@@ -692,21 +586,19 @@
 
         resultsWrap.classList.remove('hidden');
       } catch (err) {
-        errText.textContent = err.message;
+        errBox.textContent = err.message;
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <span>Znajdź najszybszy termin na NFZ</span>
-        `;
+        btn.textContent = 'Szukaj najszybszych terminów';
       }
     }
 
-    async function searchDrug() {
-      const query = document.getElementById('input-drug').value.trim();
+    async function searchDrug(overrideName) {
+      const input = document.getElementById('input-drug');
+      if (overrideName) input.value = overrideName;
+      const query = input.value.trim();
+
       const btn = document.getElementById('btn-search-drug');
       const errBox = document.getElementById('drug-error');
       const card = document.getElementById('drug-result-card');
@@ -730,10 +622,7 @@
           body: JSON.stringify({ action: 'drugs', query })
         });
         const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.error || 'Błąd pobierania danych o leku');
-        }
+        if (!res.ok) throw new Error(data.error || 'Błąd pobierania danych');
 
         document.getElementById('drug-name').textContent = data.name;
         document.getElementById('drug-substance').textContent = data.activeSubstance;
@@ -746,13 +635,13 @@
           data.substitutes.forEach((sub) => {
             const pill = document.createElement('button');
             pill.type = 'button';
-            pill.onclick = () => quickDrug(sub);
-            pill.className = 'liquid-pill px-3.5 py-1.5 rounded-xl text-xs font-medium text-sky-200 cursor-pointer';
+            pill.onclick = () => searchDrug(sub);
+            pill.className = 'btn-secondary px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer';
             pill.textContent = sub;
             subsWrap.appendChild(pill);
           });
         } else {
-          subsWrap.innerHTML = '<span class="text-xs text-zinc-500">Brak zarejestrowanych odpowiedników.</span>';
+          subsWrap.innerHTML = '<span class="text-xs text-muted">Brak zamienników.</span>';
         }
 
         card.classList.remove('hidden');
@@ -761,7 +650,7 @@
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Sprawdź lek';
+        btn.textContent = 'Sprawdź';
       }
     }
   </script>
