@@ -18,11 +18,12 @@ const CITY_TO_PROVINCE = {
 };
 
 module.exports = async function handler(req, res) {
-  const { benefit = '', locality = '', caseType = '1' } = req.query;
+  const { benefit = '', locality = '', caseType = '1', children = 'false' } = req.query;
 
   const cleanLocality = locality.split(',')[0].trim();
   const upperLocality = cleanLocality.toUpperCase();
   const provinceCode = CITY_TO_PROVINCE[upperLocality] || '';
+  const onlyChildren = children === 'true';
 
   let cleanBenefit = benefit.trim().toUpperCase();
   const cType = caseType === '2' ? '2' : '1';
@@ -31,18 +32,21 @@ module.exports = async function handler(req, res) {
     cleanBenefit = 'CHIRURG';
   }
   if (cleanBenefit.length > 6) {
-    cleanBenefit = cleanBenefit.slice(0, -1); // Od razu rdzeń słowa, np. ORTOPEDA -> ORTOPED
+    cleanBenefit = cleanBenefit.slice(0, -1);
   }
 
   function mapNfzItems(json) {
     return (json.data || []).map((entry) => {
       const a = entry.attributes || {};
-      const avgDays = a.statistics?.['provider-data']?.['average-period'];
+      const stats = a.statistics?.['provider-data'] || {};
+      const avgDays = stats['average-period'];
+      const awaiting = stats.awaiting;
+      const removed = stats.removed;
       const rawDate = a.dates?.date || null;
 
       return {
         id: entry.id,
-        benefit: a.benefit || 'Świadczenie NFZ',
+        benefit: a.benefit || 'Poradnia specjalistyczna',
         provider: (a.provider || 'Placówka medyczna').replace(/^"|"$/g, '').trim(),
         place: a.place || '',
         address: a.address || '',
@@ -50,9 +54,14 @@ module.exports = async function handler(req, res) {
         phone: a.phone || null,
         rawDate,
         avgDays: typeof avgDays === 'number' && avgDays > 0 ? Math.round(avgDays) : null,
+        awaiting: typeof awaiting === 'number' && awaiting >= 0 ? awaiting : null,
+        removed: typeof removed === 'number' && removed >= 0 ? removed : null,
+        statsMonth: stats.update || null,
         dateUpdated: a.dates?.['date-situation-as-at'] || null,
         latitude: typeof a.latitude === 'number' ? a.latitude : null,
         longitude: typeof a.longitude === 'number' ? a.longitude : null,
+        forChildren: a['benefits-for-children'] === 'Y',
+        carPark: a['car-park'] === 'Y',
         elevator: a.elevator === 'Y',
         ramp: a.ramp === 'Y',
         toilet: a.toilet === 'Y'
@@ -64,7 +73,11 @@ module.exports = async function handler(req, res) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4500);
     try {
-      const p = new URLSearchParams({ ...paramsObj, page: '1', limit: '25', format: 'json' });
+      const fullParams = { ...paramsObj, page: '1', limit: '25', format: 'json' };
+      if (onlyChildren) {
+        fullParams['benefit-for-children'] = 'true';
+      }
+      const p = new URLSearchParams(fullParams);
       const r = await fetch(`https://api.nfz.gov.pl/app-itl-api/queues?${p.toString()}`, {
         headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' },
         signal: controller.signal
@@ -80,14 +93,12 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    // 1. Szybkie zapytanie dla miasta
     const cityQuery = { case: cType, benefit: cleanBenefit };
     if (cleanLocality.length >= 3) cityQuery.locality = cleanLocality;
     if (provinceCode) cityQuery.province = provinceCode;
 
     let items = await singleFetch(cityQuery);
 
-    // 2. Jeśli w samym mieście brak dat (lub brak wyników), maksymalnie 1 dodatkowe zapytanie na województwo
     if (!items.some((i) => i.rawDate) && provinceCode) {
       const provItems = await singleFetch({
         case: cType,
@@ -97,7 +108,6 @@ module.exports = async function handler(req, res) {
       items = [...items, ...provItems];
     }
 
-    // Deduplikacja i sortowanie
     const seen = new Set();
     const unique = items.filter((item) => {
       const key = `${item.provider.toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9]/g, '')}|${item.address.toUpperCase().trim()}`;
@@ -115,13 +125,18 @@ module.exports = async function handler(req, res) {
       }
       if (a.rawDate) return -1;
       if (b.rawDate) return 1;
+      if (a.avgDays && b.avgDays) return a.avgDays - b.avgDays;
+      if (a.avgDays) return -1;
+      if (b.avgDays) return 1;
       return bInCity - aInCity;
     });
 
     const withDates = unique.filter((i) => Boolean(i.rawDate));
-    const finalList = (withDates.length > 0 ? withDates : unique).slice(0, 15).map((i) => ({
+    const baseList = withDates.length >= 5 ? withDates : unique;
+
+    const finalList = baseList.slice(0, 20).map((i) => ({
       ...i,
-      date: i.rawDate || (i.avgDays ? `Śr. czas: ~${i.avgDays} dni` : 'Brak daty w NFZ — zadzwoń')
+      date: i.rawDate || (i.avgDays ? `Śr. czas: ~${i.avgDays} dni` : 'Zadzwoń po termin')
     }));
 
     return res.status(200).json({
@@ -129,6 +144,6 @@ module.exports = async function handler(req, res) {
       fetchedAt: new Date().toISOString()
     });
   } catch (err) {
-    return res.status(500).json({ error: 'Błąd połączenia z NFZ: ' + err.message });
+    return res.status(500).json({ error: 'Błąd pobierania danych o terminach: ' + err.message });
   }
 };
