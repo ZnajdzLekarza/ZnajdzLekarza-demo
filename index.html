@@ -113,9 +113,7 @@
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .liquid-input::placeholder {
-      color: var(--text-subtle);
-    }
+    .liquid-input::placeholder { color: var(--text-subtle); }
 
     .liquid-input:focus {
       outline: none;
@@ -184,11 +182,24 @@
       0%, 100% { background-color: var(--skeleton-from); }
       50% { background-color: var(--skeleton-to); }
     }
-    .skeleton {
-      animation: softPulse 1.4s ease-in-out infinite;
+    .skeleton { animation: softPulse 1.4s ease-in-out infinite; }
+
+    /* Subtelny kursor podczas strumieniowania tekstu */
+    @keyframes blinkCaret {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .streaming::after {
+      content: '';
+      display: inline-block;
+      width: 2px;
+      height: 0.95em;
+      margin-left: 3px;
+      vertical-align: -0.1em;
+      background-color: var(--text-main);
+      animation: blinkCaret 0.8s step-end infinite;
     }
 
-    /* Soft status badges */
     .badge-emerald {
       background: rgba(16, 185, 129, 0.14);
       color: #34d399;
@@ -222,7 +233,6 @@
       border-color: rgba(244, 63, 94, 0.3);
     }
 
-    /* Toggle switch */
     .switch-track {
       width: 38px;
       height: 22px;
@@ -265,7 +275,7 @@
 </head>
 <body class="antialiased">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-9 pb-20">
-    <!-- Soft Glass Navbar -->
+    <!-- Navbar -->
     <header class="liquid-glass rounded-2xl px-4 sm:px-5 py-3 mb-7 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl btn-primary flex items-center justify-center shadow-sm">
@@ -385,12 +395,11 @@
           ></textarea>
         </div>
 
-        <!-- Clean Children Toggle + Submit -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
           <button
             type="button"
             onclick="toggleChildrenMode()"
-            class="flex items-center gap-3 text-left cursor-pointer group"
+            class="flex items-center gap-3 text-left cursor-pointer"
           >
             <div id="children-track" class="switch-track">
               <div class="switch-thumb"></div>
@@ -417,27 +426,11 @@
       <!-- Error -->
       <div id="doctors-error" class="hidden liquid-glass border-rose-500/40 rounded-2xl p-4 text-sm text-rose-400"></div>
 
-      <!-- Skeleton Loading -->
-      <div id="doctors-skeleton" class="hidden space-y-4">
-        <div class="liquid-glass rounded-3xl p-6 space-y-3">
-          <div class="h-3 w-28 rounded-full skeleton"></div>
-          <div class="h-6 w-64 rounded-lg skeleton"></div>
-          <div class="h-4 w-full rounded-lg skeleton"></div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="liquid-glass rounded-3xl p-5 space-y-3">
-            <div class="h-5 w-3/4 rounded-lg skeleton"></div>
-            <div class="h-3 w-1/2 rounded-lg skeleton"></div>
-            <div class="h-3 w-2/3 rounded-lg skeleton"></div>
-            <div class="pt-4 flex justify-between"><div class="h-7 w-24 rounded-lg skeleton"></div><div class="h-8 w-28 rounded-xl skeleton"></div></div>
-          </div>
-          <div class="liquid-glass rounded-3xl p-5 space-y-3">
-            <div class="h-5 w-3/4 rounded-lg skeleton"></div>
-            <div class="h-3 w-1/2 rounded-lg skeleton"></div>
-            <div class="h-3 w-2/3 rounded-lg skeleton"></div>
-            <div class="pt-4 flex justify-between"><div class="h-7 w-24 rounded-lg skeleton"></div><div class="h-8 w-28 rounded-xl skeleton"></div></div>
-          </div>
-        </div>
+      <!-- Triage Skeleton (znika natychmiast po pierwszych znakach ze strumienia) -->
+      <div id="triage-skeleton" class="hidden liquid-glass rounded-3xl p-6 space-y-3">
+        <div class="h-3 w-28 rounded-full skeleton"></div>
+        <div class="h-6 w-64 rounded-lg skeleton"></div>
+        <div class="h-4 w-full rounded-lg skeleton"></div>
       </div>
 
       <!-- Emergency 112 -->
@@ -454,21 +447,37 @@
         </div>
       </div>
 
-      <!-- Recommendation Card -->
+      <!-- Recommendation Card (strumieniowana na żywo) -->
       <div id="triage-card" class="hidden liquid-glass rounded-3xl p-6 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span class="text-xs font-medium text-subtle">Rekomendowana poradnia</span>
-            <h2 id="triage-specialist-name" class="text-xl font-bold mt-0.5"></h2>
+            <h2 id="triage-specialist-name" class="text-xl font-bold mt-0.5 min-h-[1.75rem]"></h2>
           </div>
-          <span id="triage-referral-badge" class="px-3 py-1 rounded-full text-xs font-semibold"></span>
+          <span id="triage-referral-badge" class="hidden px-3 py-1 rounded-full text-xs font-semibold"></span>
         </div>
-        <p id="triage-summary" class="text-sm text-muted leading-relaxed"></p>
-        <div id="triage-tip-box" class="rounded-2xl p-3.5 btn-secondary flex items-start gap-2.5 text-xs text-muted">
+        <p id="triage-summary" class="text-sm text-muted leading-relaxed min-h-[1.25rem]"></p>
+        <div id="triage-tip-box" class="hidden rounded-2xl p-3.5 btn-secondary flex items-start gap-2.5 text-xs text-muted">
           <svg class="w-4 h-4 shrink-0 mt-0.5 text-subtle" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span id="triage-tip"></span>
+        </div>
+      </div>
+
+      <!-- Clinics Skeleton (widoczny równolegle, dopóki ładuje się lista placówek) -->
+      <div id="clinics-skeleton" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="liquid-glass rounded-3xl p-5 space-y-3">
+          <div class="h-5 w-3/4 rounded-lg skeleton"></div>
+          <div class="h-3 w-1/2 rounded-lg skeleton"></div>
+          <div class="h-3 w-2/3 rounded-lg skeleton"></div>
+          <div class="pt-4 flex justify-between"><div class="h-7 w-24 rounded-lg skeleton"></div><div class="h-8 w-28 rounded-xl skeleton"></div></div>
+        </div>
+        <div class="liquid-glass rounded-3xl p-5 space-y-3">
+          <div class="h-5 w-3/4 rounded-lg skeleton"></div>
+          <div class="h-3 w-1/2 rounded-lg skeleton"></div>
+          <div class="h-3 w-2/3 rounded-lg skeleton"></div>
+          <div class="pt-4 flex justify-between"><div class="h-7 w-24 rounded-lg skeleton"></div><div class="h-8 w-28 rounded-xl skeleton"></div></div>
         </div>
       </div>
 
@@ -487,7 +496,6 @@
           </select>
         </div>
 
-        <!-- Instant Client-Side Filter Chips -->
         <div class="flex flex-wrap items-center gap-2 px-1">
           <button type="button" onclick="toggleFilter('exactDate')" id="chip-exactDate" class="filter-chip px-3 py-1.5 rounded-full text-xs cursor-pointer">Tylko z dokładną datą</button>
           <button type="button" onclick="toggleFilter('carPark')" id="chip-carPark" class="filter-chip px-3 py-1.5 rounded-full text-xs cursor-pointer">Parking</button>
@@ -503,7 +511,6 @@
     <!-- ==================== SECTION 2: DRUGS & INTERACTIONS ==================== -->
     <section id="section-drugs" class="hidden space-y-6">
       <div class="liquid-glass rounded-3xl p-5 sm:p-7 space-y-5">
-        <!-- Inner Mode Toggle -->
         <div class="flex items-center justify-between flex-wrap gap-3">
           <div class="tab-container inline-flex p-1 rounded-xl">
             <button id="subtab-drug-info" onclick="switchDrugMode('info')" class="tab-active px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Informacje o leku</button>
@@ -511,7 +518,6 @@
           </div>
         </div>
 
-        <!-- Mode A: Single Drug Info -->
         <div id="drug-mode-info">
           <label class="block text-xs font-medium text-muted mb-2">Nazwa leku lub substancji czynnej</label>
           <div class="flex flex-col sm:flex-row gap-3">
@@ -532,7 +538,6 @@
           </div>
         </div>
 
-        <!-- Mode B: Drug Interactions -->
         <div id="drug-mode-interactions" class="hidden space-y-3">
           <label class="block text-xs font-medium text-muted">Wpisz leki do sprawdzenia (oddzielone przecinkiem)</label>
           <div class="flex flex-col sm:flex-row gap-3">
@@ -556,19 +561,19 @@
 
       <div id="drug-error" class="hidden liquid-glass border-rose-500/40 rounded-2xl p-4 text-sm text-rose-400"></div>
 
-      <!-- Drug Info Result -->
+      <!-- Drug Info Result (strumieniowane na żywo) -->
       <div id="drug-result-card" class="hidden liquid-glass rounded-3xl p-6 sm:p-7 space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-soft pb-5">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <h2 id="drug-name" class="text-2xl font-bold"></h2>
-              <span id="drug-rx-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold btn-secondary"></span>
+              <h2 id="drug-name" class="text-2xl font-bold min-h-[2rem]"></h2>
+              <span id="drug-rx-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold btn-secondary"></span>
             </div>
             <p class="text-sm text-muted">Substancja czynna: <span id="drug-substance" class="font-medium" style="color: var(--text-main);"></span></p>
           </div>
 
           <div class="flex items-center gap-2">
-            <div class="px-3.5 py-2 rounded-xl btn-secondary text-right">
+            <div id="drug-reimb-box" class="hidden px-3.5 py-2 rounded-xl btn-secondary text-right">
               <span class="block text-[10px] uppercase tracking-wider text-subtle">Refundacja</span>
               <span id="drug-reimbursement" class="text-xs sm:text-sm font-semibold"></span>
             </div>
@@ -576,7 +581,7 @@
               type="button"
               id="btn-save-drug"
               onclick="toggleSaveCurrentDrug()"
-              class="btn-secondary w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer"
+              class="hidden btn-secondary w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer"
               title="Zapisz lek"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -586,37 +591,37 @@
           </div>
         </div>
 
-        <div>
+        <div id="drug-usage-section" class="hidden">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-subtle mb-2">Działanie i zastosowanie</h3>
           <p id="drug-usage" class="text-sm sm:text-base leading-relaxed"></p>
         </div>
 
-        <div class="rounded-2xl p-4 badge-amber text-xs sm:text-sm flex items-start gap-2.5">
+        <div id="drug-warnings-box" class="hidden rounded-2xl p-4 badge-amber text-xs sm:text-sm flex items-start gap-2.5">
           <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <span id="drug-warnings"></span>
         </div>
 
-        <div>
+        <div id="drug-subs-section" class="hidden">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-subtle mb-3">Odpowiedniki</h3>
           <div id="drug-substitutes" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <!-- Interactions Result -->
+      <!-- Interactions Result (strumieniowane na żywo) -->
       <div id="interactions-result-card" class="hidden liquid-glass rounded-3xl p-6 sm:p-7 space-y-5">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-soft pb-4">
           <div>
-            <span id="inter-severity-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2"></span>
-            <h2 id="inter-title" class="text-xl font-bold"></h2>
+            <span id="inter-severity-badge" class="hidden inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2"></span>
+            <h2 id="inter-title" class="text-xl font-bold min-h-[1.75rem]"></h2>
           </div>
           <div id="inter-drugs-list" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <p id="inter-summary" class="text-sm sm:text-base leading-relaxed text-muted"></p>
 
-        <div class="rounded-2xl p-4 btn-secondary text-sm">
+        <div id="inter-rec-box" class="hidden rounded-2xl p-4 btn-secondary text-sm">
           <span class="block text-xs font-semibold uppercase tracking-wider text-subtle mb-1">Zalecenie</span>
           <p id="inter-recommendation"></p>
         </div>
@@ -641,7 +646,7 @@
     </footer>
   </div>
 
-  <!-- Soft Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl btn-primary text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
@@ -667,6 +672,110 @@
       el.classList.remove('opacity-0');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
+    // ---- Parser częściowego JSON-a (pozwala strumieniować pola bez pokazywania składni JSON) ----
+    function extractPartialString(jsonText, key) {
+      const re = new RegExp(`"${key}"\\s*:\\s*"`);
+      const match = re.exec(jsonText);
+      if (!match) return { found: false, value: '', complete: false };
+      let i = match.index + match[0].length;
+      let out = '';
+      while (i < jsonText.length) {
+        const ch = jsonText[i];
+        if (ch === '\\') {
+          if (i + 1 >= jsonText.length) return { found: true, value: out, complete: false };
+          const next = jsonText[i + 1];
+          if (next === '"') { out += '"'; i += 2; }
+          else if (next === '\\') { out += '\\'; i += 2; }
+          else if (next === 'n') { out += '\n'; i += 2; }
+          else if (next === 'r') { i += 2; }
+          else if (next === 't') { out += '\t'; i += 2; }
+          else if (next === 'u') {
+            if (i + 5 < jsonText.length) {
+              const hex = jsonText.slice(i + 2, i + 6);
+              if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+                out += String.fromCharCode(parseInt(hex, 16));
+                i += 6;
+                continue;
+              }
+            }
+            return { found: true, value: out, complete: false };
+          } else {
+            out += next;
+            i += 2;
+          }
+        } else if (ch === '"') {
+          return { found: true, value: out, complete: true };
+        } else {
+          out += ch;
+          i += 1;
+        }
+      }
+      return { found: true, value: out, complete: false };
+    }
+
+    function extractPartialBool(jsonText, key) {
+      const re = new RegExp(`"${key}"\\s*:\\s*(true|false)`);
+      const match = re.exec(jsonText);
+      if (!match) return { found: false, value: null };
+      return { found: true, value: match[1] === 'true' };
+    }
+
+    // ---- Klient SSE dla /api/ai ----
+    async function streamAi(action, query, onProgress) {
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, query })
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Błąd połączenia z serwerem');
+      }
+
+      // Fallback gdyby odpowiedź przyszła jako zwykły JSON
+      if (!contentType.includes('text/event-stream') || !res.body) {
+        const data = await res.json();
+        onProgress(JSON.stringify(data));
+        return data;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let sseBuffer = '';
+      let fullText = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        sseBuffer += decoder.decode(value, { stream: true });
+        const lines = sseBuffer.split('\n');
+        sseBuffer = lines.pop() || '';
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith('data:')) continue;
+          const payload = line.slice(5).trim();
+          if (!payload) continue;
+
+          let evt;
+          try { evt = JSON.parse(payload); } catch (_) { continue; }
+          if (evt.error) throw new Error(evt.error);
+          if (evt.chunk) {
+            fullText += evt.chunk;
+            onProgress(fullText);
+          }
+        }
+      }
+
+      const cleaned = fullText.replace(/```json/gi, '').replace(/```/g, '').trim();
+      let parsed = JSON.parse(cleaned || '{}');
+      if (Array.isArray(parsed)) parsed = parsed[0] || {};
+      return parsed;
     }
 
     // ---- Theme ----
@@ -723,7 +832,7 @@
       document.getElementById('children-track').classList.toggle('checked', childrenMode);
     }
 
-    // ---- Voice Dictation (Web Speech API) ----
+    // ---- Voice Dictation ----
     function startVoiceInput() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
@@ -930,7 +1039,7 @@
       showToast('Pobrano przypomnienie do kalendarza');
     }
 
-    // ---- Filters & Card Rendering ----
+    // ---- Filters & Cards ----
     function toggleFilter(key) {
       activeFilters[key] = !activeFilters[key];
       document.getElementById(`chip-${key}`).classList.toggle('active', activeFilters[key]);
@@ -1127,7 +1236,47 @@
       renderSavedSection();
     }
 
-    // ---- Main Doctor Search ----
+    // ---- Pomocnicza funkcja pobierania placówek ----
+    async function loadClinics(nfzKeyword, locality, radiusKm) {
+      const clinicsSkeleton = document.getElementById('clinics-skeleton');
+      const resultsWrap = document.getElementById('results-wrapper');
+      clinicsSkeleton.classList.remove('hidden');
+
+      const nfzParams = new URLSearchParams({
+        benefit: (nfzKeyword || 'KARDIOLOG').toUpperCase(),
+        locality,
+        caseType: '1',
+        children: childrenMode ? 'true' : 'false'
+      });
+
+      const nfzRes = await fetch(`/api/nfz?${nfzParams.toString()}`);
+      const nfzData = await nfzRes.json();
+      if (!nfzRes.ok) throw new Error(nfzData.error || 'Błąd pobierania terminów');
+
+      let items = Array.isArray(nfzData.items) ? nfzData.items : [];
+      if (userCoords) {
+        items.forEach((item) => {
+          item._distanceKm = calcDistanceKm(userCoords.lat, userCoords.lon, item.latitude, item.longitude);
+        });
+        if (radiusKm > 0) {
+          const within = items.filter((i) => i._distanceKm === null || i._distanceKm <= radiusKm);
+          if (within.length > 0) items = within;
+        }
+      }
+
+      currentItems = items;
+      Object.keys(activeFilters).forEach((k) => {
+        activeFilters[k] = false;
+        document.getElementById(`chip-${k}`).classList.remove('active');
+      });
+      document.getElementById('select-sort').value = 'fastest';
+
+      clinicsSkeleton.classList.add('hidden');
+      renderFilteredResults();
+      resultsWrap.classList.remove('hidden');
+    }
+
+    // ---- Main Doctor Search (ze strumieniowaniem + równoległym pobieraniem placówek) ----
     async function searchDoctors() {
       const locality = document.getElementById('input-locality').value.trim();
       const symptoms = document.getElementById('input-symptoms').value.trim();
@@ -1135,15 +1284,29 @@
 
       const btn = document.getElementById('btn-search-doctors');
       const errBox = document.getElementById('doctors-error');
-      const skeleton = document.getElementById('doctors-skeleton');
+      const triageSkeleton = document.getElementById('triage-skeleton');
+      const clinicsSkeleton = document.getElementById('clinics-skeleton');
       const emergBanner = document.getElementById('emergency-banner');
+      const emergSummary = document.getElementById('emergency-summary');
       const triageCard = document.getElementById('triage-card');
+      const specEl = document.getElementById('triage-specialist-name');
+      const refBadge = document.getElementById('triage-referral-badge');
+      const sumEl = document.getElementById('triage-summary');
+      const tipBox = document.getElementById('triage-tip-box');
+      const tipEl = document.getElementById('triage-tip');
       const resultsWrap = document.getElementById('results-wrapper');
 
       errBox.classList.add('hidden');
       emergBanner.classList.add('hidden');
       triageCard.classList.add('hidden');
       resultsWrap.classList.add('hidden');
+      clinicsSkeleton.classList.add('hidden');
+      refBadge.classList.add('hidden');
+      tipBox.classList.add('hidden');
+      specEl.textContent = '';
+      sumEl.textContent = '';
+      tipEl.textContent = '';
+      emergSummary.textContent = '';
 
       if (!symptoms) {
         errBox.textContent = 'Wpisz objawy lub nazwę specjalizacji.';
@@ -1152,29 +1315,94 @@
       }
 
       btn.disabled = true;
-      skeleton.classList.remove('hidden');
+      triageSkeleton.classList.remove('hidden');
+
+      let clinicsPromise = null;
 
       try {
-        const aiRes = await fetch('/api/ai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'triage', query: symptoms })
+        const aiData = await streamAi('triage', symptoms, (partial) => {
+          const emerg = extractPartialBool(partial, 'isEmergency');
+          const kw = extractPartialString(partial, 'nfzKeyword');
+          const ref = extractPartialBool(partial, 'referralRequired');
+          const spec = extractPartialString(partial, 'specialistName');
+          const sum = extractPartialString(partial, 'summary');
+          const tip = extractPartialString(partial, 'preparationTip');
+
+          if (emerg.found && emerg.value === true) {
+            triageSkeleton.classList.add('hidden');
+            triageCard.classList.add('hidden');
+            emergBanner.classList.remove('hidden');
+            if (sum.found) {
+              emergSummary.textContent = sum.value;
+              emergSummary.classList.toggle('streaming', !sum.complete);
+            }
+            return;
+          }
+
+          // Jak tylko znamy słowo kluczowe i wiemy, że to nie stan nagły — odpalamy /api/nfz równolegle!
+          if (!clinicsPromise && emerg.found && emerg.value === false && kw.found && kw.complete && kw.value) {
+            clinicsPromise = loadClinics(kw.value, locality, radiusKm).catch((e) => {
+              clinicsSkeleton.classList.add('hidden');
+              errBox.textContent = e.message;
+              errBox.classList.remove('hidden');
+            });
+          }
+
+          if (spec.found || sum.found || ref.found) {
+            triageSkeleton.classList.add('hidden');
+            triageCard.classList.remove('hidden');
+          }
+
+          if (ref.found) {
+            refBadge.classList.remove('hidden');
+            if (ref.value) {
+              refBadge.textContent = 'Wymagane skierowanie';
+              refBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold badge-amber';
+            } else {
+              refBadge.textContent = 'Bez skierowania';
+              refBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold badge-emerald';
+            }
+          }
+
+          if (spec.found) {
+            specEl.textContent = spec.value;
+            specEl.classList.toggle('streaming', !spec.complete);
+          }
+
+          if (sum.found) {
+            sumEl.textContent = sum.value;
+            sumEl.classList.toggle('streaming', !sum.complete);
+          }
+
+          if (tip.found) {
+            tipBox.classList.remove('hidden');
+            tipEl.textContent = tip.value;
+            tipEl.classList.toggle('streaming', !tip.complete);
+          }
         });
-        const aiData = await aiRes.json();
-        if (!aiRes.ok) throw new Error(aiData.error || 'Błąd analizy');
+
+        // Domknięcie kursorów i finalne wartości
+        specEl.classList.remove('streaming');
+        sumEl.classList.remove('streaming');
+        tipEl.classList.remove('streaming');
+        emergSummary.classList.remove('streaming');
+        triageSkeleton.classList.add('hidden');
 
         if (aiData.isEmergency) {
-          document.getElementById('emergency-summary').textContent = aiData.summary;
+          emergSummary.textContent = aiData.summary || '';
           emergBanner.classList.remove('hidden');
+          triageCard.classList.add('hidden');
           return;
         }
 
-        document.getElementById('triage-specialist-name').textContent = aiData.specialistName;
-        document.getElementById('triage-summary').textContent = aiData.summary;
-        document.getElementById('triage-tip').textContent = aiData.preparationTip;
-
-        const refBadge = document.getElementById('triage-referral-badge');
-        if (aiData.referralRequired) {
+        specEl.textContent = aiData.specialistName || 'Poradnia specjalistyczna';
+        sumEl.textContent = aiData.summary || '';
+        if (aiData.preparationTip) {
+          tipBox.classList.remove('hidden');
+          tipEl.textContent = aiData.preparationTip;
+        }
+        refBadge.classList.remove('hidden');
+        if (aiData.referralRequired !== false) {
           refBadge.textContent = 'Wymagane skierowanie';
           refBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold badge-amber';
         } else {
@@ -1183,49 +1411,21 @@
         }
         triageCard.classList.remove('hidden');
 
-        const nfzParams = new URLSearchParams({
-          benefit: aiData.nfzKeyword,
-          locality,
-          caseType: '1',
-          children: childrenMode ? 'true' : 'false'
-        });
-
-        const nfzRes = await fetch(`/api/nfz?${nfzParams.toString()}`);
-        const nfzData = await nfzRes.json();
-        if (!nfzRes.ok) throw new Error(nfzData.error || 'Błąd pobierania terminów');
-
-        let items = Array.isArray(nfzData.items) ? nfzData.items : [];
-
-        if (userCoords) {
-          items.forEach((item) => {
-            item._distanceKm = calcDistanceKm(userCoords.lat, userCoords.lon, item.latitude, item.longitude);
-          });
-          if (radiusKm > 0) {
-            const within = items.filter((i) => i._distanceKm === null || i._distanceKm <= radiusKm);
-            if (within.length > 0) items = within;
-          }
+        if (!clinicsPromise) {
+          clinicsPromise = loadClinics(aiData.nfzKeyword || 'KARDIOLOG', locality, radiusKm);
         }
-
-        currentItems = items;
-        // Reset filter chips on fresh search
-        Object.keys(activeFilters).forEach((k) => {
-          activeFilters[k] = false;
-          document.getElementById(`chip-${k}`).classList.remove('active');
-        });
-        document.getElementById('select-sort').value = 'fastest';
-
-        renderFilteredResults();
-        resultsWrap.classList.remove('hidden');
+        await clinicsPromise;
       } catch (err) {
+        triageSkeleton.classList.add('hidden');
+        clinicsSkeleton.classList.add('hidden');
         errBox.textContent = err.message;
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        skeleton.classList.add('hidden');
       }
     }
 
-    // ---- Drug Search ----
+    // ---- Drug Search (ze strumieniowaniem) ----
     async function searchDrug(overrideName) {
       const input = document.getElementById('input-drug');
       if (overrideName) input.value = overrideName;
@@ -1234,9 +1434,33 @@
       const btn = document.getElementById('btn-search-drug');
       const errBox = document.getElementById('drug-error');
       const card = document.getElementById('drug-result-card');
+      const nameEl = document.getElementById('drug-name');
+      const substEl = document.getElementById('drug-substance');
+      const rxBadge = document.getElementById('drug-rx-badge');
+      const reimbBox = document.getElementById('drug-reimb-box');
+      const reimbEl = document.getElementById('drug-reimbursement');
+      const usageSec = document.getElementById('drug-usage-section');
+      const usageEl = document.getElementById('drug-usage');
+      const warnBox = document.getElementById('drug-warnings-box');
+      const warnEl = document.getElementById('drug-warnings');
+      const subsSec = document.getElementById('drug-subs-section');
+      const subsWrap = document.getElementById('drug-substitutes');
+      const saveBtn = document.getElementById('btn-save-drug');
 
       errBox.classList.add('hidden');
       card.classList.add('hidden');
+      rxBadge.classList.add('hidden');
+      reimbBox.classList.add('hidden');
+      usageSec.classList.add('hidden');
+      warnBox.classList.add('hidden');
+      subsSec.classList.add('hidden');
+      saveBtn.classList.add('hidden');
+      nameEl.textContent = '';
+      substEl.textContent = '';
+      reimbEl.textContent = '';
+      usageEl.textContent = '';
+      warnEl.textContent = '';
+      subsWrap.innerHTML = '';
 
       if (!query) {
         errBox.textContent = 'Wpisz nazwę leku.';
@@ -1248,26 +1472,61 @@
       btn.textContent = 'Szukam...';
 
       try {
-        const res = await fetch('/api/ai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'drugs', query })
+        const data = await streamAi('drugs', query, (partial) => {
+          const name = extractPartialString(partial, 'name');
+          const subst = extractPartialString(partial, 'activeSubstance');
+          const rx = extractPartialString(partial, 'prescription');
+          const reimb = extractPartialString(partial, 'reimbursement');
+          const usage = extractPartialString(partial, 'usage');
+          const warn = extractPartialString(partial, 'warnings');
+
+          if (name.found) {
+            card.classList.remove('hidden');
+            nameEl.textContent = name.value;
+            nameEl.classList.toggle('streaming', !name.complete);
+          }
+          if (subst.found) {
+            substEl.textContent = subst.value;
+            substEl.classList.toggle('streaming', !subst.complete);
+          }
+          if (rx.found) {
+            rxBadge.classList.remove('hidden');
+            rxBadge.textContent = rx.value;
+          }
+          if (reimb.found) {
+            reimbBox.classList.remove('hidden');
+            reimbEl.textContent = reimb.value;
+          }
+          if (usage.found) {
+            usageSec.classList.remove('hidden');
+            usageEl.textContent = usage.value;
+            usageEl.classList.toggle('streaming', !usage.complete);
+          }
+          if (warn.found) {
+            warnBox.classList.remove('hidden');
+            warnEl.textContent = warn.value;
+            warnEl.classList.toggle('streaming', !warn.complete);
+          }
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Błąd pobierania danych');
+
+        [nameEl, substEl, usageEl, warnEl].forEach((el) => el.classList.remove('streaming'));
 
         currentDrugObj = data;
-        document.getElementById('drug-name').textContent = data.name;
-        document.getElementById('drug-substance').textContent = data.activeSubstance;
-        document.getElementById('drug-rx-badge').textContent = data.prescription;
-        document.getElementById('drug-reimbursement').textContent = data.reimbursement;
-        document.getElementById('drug-usage').textContent = data.usage;
-        document.getElementById('drug-warnings').textContent = data.warnings;
+        nameEl.textContent = data.name || query;
+        substEl.textContent = data.activeSubstance || 'Brak danych';
+        rxBadge.textContent = data.prescription || 'Sprawdź w aptece';
+        rxBadge.classList.remove('hidden');
+        reimbEl.textContent = data.reimbursement || '100% płatny';
+        reimbBox.classList.remove('hidden');
+        usageEl.textContent = data.usage || '';
+        usageSec.classList.remove('hidden');
+        warnEl.textContent = data.warnings || '';
+        warnBox.classList.remove('hidden');
+        saveBtn.classList.remove('hidden');
         updateDrugSaveButton();
 
-        const subsWrap = document.getElementById('drug-substitutes');
         subsWrap.innerHTML = '';
-        if (data.substitutes && data.substitutes.length > 0) {
+        if (Array.isArray(data.substitutes) && data.substitutes.length > 0) {
           data.substitutes.forEach((sub) => {
             const pill = document.createElement('button');
             pill.type = 'button';
@@ -1279,7 +1538,7 @@
         } else {
           subsWrap.innerHTML = '<span class="text-xs text-muted">Brak odpowiedników.</span>';
         }
-
+        subsSec.classList.remove('hidden');
         card.classList.remove('hidden');
       } catch (err) {
         errBox.textContent = err.message;
@@ -1290,15 +1549,27 @@
       }
     }
 
-    // ---- Drug Interactions Checker ----
+    // ---- Drug Interactions Checker (ze strumieniowaniem) ----
     async function checkInteractions() {
       const query = document.getElementById('input-interactions').value.trim();
       const btn = document.getElementById('btn-check-interactions');
       const errBox = document.getElementById('drug-error');
       const card = document.getElementById('interactions-result-card');
+      const sevBadge = document.getElementById('inter-severity-badge');
+      const titleEl = document.getElementById('inter-title');
+      const sumEl = document.getElementById('inter-summary');
+      const recBox = document.getElementById('inter-rec-box');
+      const recEl = document.getElementById('inter-recommendation');
+      const listEl = document.getElementById('inter-drugs-list');
 
       errBox.classList.add('hidden');
       card.classList.add('hidden');
+      sevBadge.classList.add('hidden');
+      recBox.classList.add('hidden');
+      titleEl.textContent = '';
+      sumEl.textContent = '';
+      recEl.textContent = '';
+      listEl.innerHTML = '';
 
       if (!query || query.length < 4) {
         errBox.textContent = 'Wpisz nazwy co najmniej dwóch leków (np. oddzielone przecinkiem).';
@@ -1309,36 +1580,58 @@
       btn.disabled = true;
       btn.textContent = 'Analizuję...';
 
-      try {
-        const res = await fetch('/api/ai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'interactions', query })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Błąd analizy interakcji');
-
-        const sevBadge = document.getElementById('inter-severity-badge');
-        if (data.severity.includes('wysok')) {
+      function applySeverityBadge(sevText) {
+        const s = (sevText || '').toLowerCase();
+        sevBadge.classList.remove('hidden');
+        if (s.includes('wysok')) {
           sevBadge.textContent = 'Wysokie ryzyko interakcji';
           sevBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2 badge-rose';
-        } else if (data.severity.includes('umiark')) {
+        } else if (s.includes('umiark')) {
           sevBadge.textContent = 'Umiarkowane ryzyko';
           sevBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2 badge-amber';
         } else {
           sevBadge.textContent = 'Niskie ryzyko / brak istotnych interakcji';
           sevBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2 badge-emerald';
         }
+      }
 
-        document.getElementById('inter-title').textContent = data.title;
-        document.getElementById('inter-summary').textContent = data.summary;
-        document.getElementById('inter-recommendation').textContent = data.recommendation;
+      try {
+        const data = await streamAi('interactions', query, (partial) => {
+          const sev = extractPartialString(partial, 'severity');
+          const title = extractPartialString(partial, 'title');
+          const sum = extractPartialString(partial, 'summary');
+          const rec = extractPartialString(partial, 'recommendation');
 
-        const listEl = document.getElementById('inter-drugs-list');
+          if (sev.found && sev.complete) {
+            card.classList.remove('hidden');
+            applySeverityBadge(sev.value);
+          }
+          if (title.found) {
+            card.classList.remove('hidden');
+            titleEl.textContent = title.value;
+            titleEl.classList.toggle('streaming', !title.complete);
+          }
+          if (sum.found) {
+            sumEl.textContent = sum.value;
+            sumEl.classList.toggle('streaming', !sum.complete);
+          }
+          if (rec.found) {
+            recBox.classList.remove('hidden');
+            recEl.textContent = rec.value;
+            recEl.classList.toggle('streaming', !rec.complete);
+          }
+        });
+
+        [titleEl, sumEl, recEl].forEach((el) => el.classList.remove('streaming'));
+        applySeverityBadge(data.severity);
+        titleEl.textContent = data.title || 'Wynik analizy interakcji';
+        sumEl.textContent = data.summary || '';
+        recEl.textContent = data.recommendation || '';
+        recBox.classList.remove('hidden');
+
         listEl.innerHTML = (data.drugsParsed || [])
           .map((d) => `<span class="px-2.5 py-1 rounded-lg btn-secondary text-xs font-medium">${escapeHtml(d)}</span>`)
           .join('');
-
         card.classList.remove('hidden');
       } catch (err) {
         errBox.textContent = err.message;
