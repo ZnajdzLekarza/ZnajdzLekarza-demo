@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZnajdźLekarza</title>
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#050506" />
+  <meta name="theme-color" content="#090a0f" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -15,47 +15,62 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-page: #050506;
-      --bg-gradient: radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 45%),
-                     radial-gradient(circle at 85% 100%, rgba(255, 255, 255, 0.04) 0%, transparent 45%);
-      --text-main: #ffffff;
-      --text-muted: #9ca3af;
-      --text-subtle: #6b7280;
-      --glass-bg: rgba(255, 255, 255, 0.04);
-      --glass-border: rgba(255, 255, 255, 0.1);
-      --glass-highlight: rgba(255, 255, 255, 0.16);
-      --input-bg: rgba(0, 0, 0, 0.55);
-      --btn-primary-bg: #ffffff;
-      --btn-primary-text: #050506;
+      --bg-page: #090a0f;
+      --bg-gradient:
+        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(148, 163, 184, 0.11) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 88% 105%, rgba(165, 180, 252, 0.08) 0%, transparent 60%);
+      --text-main: #f8fafc;
+      --text-muted: #a1a8b8;
+      --text-subtle: #6e778a;
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
+      --glass-solid: #13151e;
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-border-hover: rgba(255, 255, 255, 0.24);
+      --glass-highlight: rgba(255, 255, 255, 0.15);
+      --input-bg: rgba(12, 14, 21, 0.72);
+      --btn-primary-bg: #f8fafc;
+      --btn-primary-text: #090a0f;
       --btn-secondary-bg: rgba(255, 255, 255, 0.07);
       --btn-secondary-hover: rgba(255, 255, 255, 0.14);
-      --tab-bg: rgba(0, 0, 0, 0.45);
+      --chip-active-bg: #f8fafc;
+      --chip-active-text: #090a0f;
+      --tab-bg: rgba(255, 255, 255, 0.045);
       --tab-active-bg: rgba(255, 255, 255, 0.14);
-      --shadow-glass: 0 12px 32px rgba(0, 0, 0, 0.5);
+      --shadow-glass: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --skeleton-from: rgba(255, 255, 255, 0.04);
+      --skeleton-to: rgba(255, 255, 255, 0.09);
     }
 
     html.light {
-      --bg-page: #f3f4f6;
-      --bg-gradient: radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 50%),
-                     radial-gradient(circle at 85% 100%, rgba(209, 213, 219, 0.5) 0%, transparent 50%);
-      --text-main: #09090b;
-      --text-muted: #52525b;
-      --text-subtle: #71717a;
-      --glass-bg: rgba(255, 255, 255, 0.68);
-      --glass-border: rgba(0, 0, 0, 0.08);
-      --glass-highlight: rgba(255, 255, 255, 0.95);
-      --input-bg: rgba(255, 255, 255, 0.8);
-      --btn-primary-bg: #09090b;
+      --bg-page: #f3f5f9;
+      --bg-gradient:
+        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(255, 255, 255, 0.95) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 88% 105%, rgba(199, 210, 232, 0.45) 0%, transparent 60%);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.65) 100%);
+      --glass-solid: #ffffff;
+      --glass-border: rgba(15, 23, 42, 0.09);
+      --glass-border-hover: rgba(15, 23, 42, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 1);
+      --input-bg: rgba(255, 255, 255, 0.86);
+      --btn-primary-bg: #0f172a;
       --btn-primary-text: #ffffff;
-      --btn-secondary-bg: rgba(0, 0, 0, 0.05);
-      --btn-secondary-hover: rgba(0, 0, 0, 0.1);
-      --tab-bg: rgba(0, 0, 0, 0.05);
+      --btn-secondary-bg: rgba(15, 23, 42, 0.05);
+      --btn-secondary-hover: rgba(15, 23, 42, 0.1);
+      --chip-active-bg: #0f172a;
+      --chip-active-text: #ffffff;
+      --tab-bg: rgba(15, 23, 42, 0.05);
       --tab-active-bg: #ffffff;
-      --shadow-glass: 0 10px 30px rgba(0, 0, 0, 0.06);
+      --shadow-glass: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --skeleton-from: rgba(15, 23, 42, 0.05);
+      --skeleton-to: rgba(15, 23, 42, 0.1);
     }
 
     * {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -70,8 +85,8 @@
 
     .liquid-glass {
       background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--glass-border);
       box-shadow: var(--shadow-glass), inset 0 1px 0 0 var(--glass-highlight);
     }
@@ -88,14 +103,14 @@
 
     .liquid-card:hover {
       transform: translateY(-2px);
-      border-color: var(--text-muted);
+      border-color: var(--glass-border-hover);
     }
 
     .liquid-input {
       background: var(--input-bg);
       color: var(--text-main);
       border: 1px solid var(--glass-border);
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .liquid-input::placeholder {
@@ -104,37 +119,50 @@
 
     .liquid-input:focus {
       outline: none;
-      border-color: var(--text-main);
+      border-color: var(--glass-border-hover);
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+    }
+
+    select.liquid-input option {
+      background-color: var(--glass-solid);
+      color: var(--text-main);
     }
 
     .btn-primary {
       background: var(--btn-primary-bg);
       color: var(--btn-primary-text);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
       transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
-    .btn-primary:hover:not(:disabled) {
-      opacity: 0.9;
-    }
-
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.99);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-secondary {
       background: var(--btn-secondary-bg);
       color: var(--text-main);
       border: 1px solid var(--glass-border);
-      transition: background-color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-secondary:hover {
       background: var(--btn-secondary-hover);
+      border-color: var(--glass-border-hover);
+    }
+
+    .filter-chip {
+      background: var(--btn-secondary-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--glass-border);
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip.active {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-text);
+      border-color: transparent;
+      font-weight: 600;
     }
 
     .tab-container {
@@ -151,43 +179,134 @@
     .text-muted { color: var(--text-muted); }
     .text-subtle { color: var(--text-subtle); }
     .border-soft { border-color: var(--glass-border); }
+
+    @keyframes softPulse {
+      0%, 100% { background-color: var(--skeleton-from); }
+      50% { background-color: var(--skeleton-to); }
+    }
+    .skeleton {
+      animation: softPulse 1.4s ease-in-out infinite;
+    }
+
+    /* Soft status badges */
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+    html.light .badge-emerald {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+    html.light .badge-amber {
+      background: rgba(245, 158, 11, 0.12);
+      color: #b45309;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-rose {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+    html.light .badge-rose {
+      background: rgba(244, 63, 94, 0.12);
+      color: #be123c;
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    /* Toggle switch */
+    .switch-track {
+      width: 38px;
+      height: 22px;
+      border-radius: 9999px;
+      background: var(--btn-secondary-bg);
+      border: 1px solid var(--glass-border);
+      position: relative;
+      transition: background-color 0.18s ease;
+    }
+    .switch-track.checked {
+      background: var(--btn-primary-bg);
+      border-color: transparent;
+    }
+    .switch-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--text-muted);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+    .switch-track.checked .switch-thumb {
+      transform: translateX(16px);
+      background: var(--btn-primary-text);
+    }
   </style>
   <script>
-    // Zastosuj zapisany motyw przed wyrenderowaniem strony
     (function() {
       const saved = localStorage.getItem('theme');
       if (saved === 'light') {
         document.documentElement.classList.remove('dark');
         document.documentElement.classList.add('light');
+        const meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', '#f3f5f9');
       }
     })();
   </script>
 </head>
 <body class="antialiased">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-    <!-- Clean Navbar -->
-    <header class="liquid-glass rounded-2xl px-4 sm:px-5 py-3 mb-8 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl btn-primary flex items-center justify-center font-bold text-lg leading-none">+</div>
-        <span class="text-base sm:text-lg font-semibold tracking-tight">ZnajdźLekarza</span>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-9 pb-20">
+    <!-- Soft Glass Navbar -->
+    <header class="liquid-glass rounded-2xl px-4 sm:px-5 py-3 mb-7 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl btn-primary flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-base sm:text-lg font-semibold tracking-tight block leading-tight">ZnajdźLekarza</span>
+          <span class="text-[11px] text-subtle hidden sm:block">Szybkie terminy i informacje o lekach</span>
+        </div>
       </div>
 
       <div class="flex items-center gap-2">
         <nav class="tab-container flex items-center p-1 rounded-xl">
-          <button id="tab-doctors" onclick="switchTab('doctors')" class="tab-active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors">
+          <button id="tab-doctors" onclick="switchTab('doctors')" class="tab-active px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
             Lekarze
           </button>
-          <button id="tab-drugs" onclick="switchTab('drugs')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:opacity-80 transition-colors">
+          <button id="tab-drugs" onclick="switchTab('drugs')" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:opacity-80 transition-colors flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
             Leki
+          </button>
+          <button id="tab-saved" onclick="switchTab('saved')" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:opacity-80 transition-colors flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span class="hidden sm:inline">Zapisane</span>
+            <span id="saved-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.2 rounded-full btn-primary">0</span>
           </button>
         </nav>
 
-        <!-- Theme Toggle -->
         <button
           id="btn-theme"
           onclick="toggleTheme()"
           aria-label="Zmień motyw"
-          class="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+          class="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer shrink-0"
         >
           <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -199,151 +318,364 @@
       </div>
     </header>
 
-    <!-- SECTION 1: DOCTORS -->
+    <!-- ==================== SECTION 1: DOCTORS ==================== -->
     <main id="section-doctors" class="space-y-6">
       <section class="liquid-glass rounded-3xl p-5 sm:p-7 space-y-5">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="md:col-span-2">
-            <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-2">Lokalizacja</label>
+            <label class="block text-xs font-medium text-muted mb-2">Lokalizacja</label>
             <div class="relative flex items-center">
+              <svg class="w-4 h-4 text-subtle absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
               <input
                 id="input-locality"
                 type="text"
                 value="Gdańsk"
                 placeholder="Wpisz miasto..."
-                class="liquid-input w-full rounded-xl pl-4 pr-20 py-3 text-sm"
+                class="liquid-input w-full rounded-xl pl-10 pr-20 py-3 text-sm"
               />
               <button
                 type="button"
                 onclick="detectLocation()"
                 id="btn-gps"
-                class="btn-secondary absolute right-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                class="btn-secondary absolute right-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer flex items-center gap-1"
               >
-                GPS
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M2 12h2m16 0h2m-5 0a5 5 0 11-10 0 5 5 0 0110 0z" />
+                </svg>
+                <span>GPS</span>
               </button>
             </div>
           </div>
 
           <div>
-            <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-2">Promień</label>
+            <label class="block text-xs font-medium text-muted mb-2">Promień szukania</label>
             <select id="select-radius" class="liquid-input w-full rounded-xl px-3.5 py-3 text-sm cursor-pointer">
-              <option value="0" class="bg-zinc-900 text-white">Całe miasto</option>
-              <option value="5" class="bg-zinc-900 text-white">Do 5 km</option>
-              <option value="15" class="bg-zinc-900 text-white">Do 15 km</option>
-              <option value="30" class="bg-zinc-900 text-white">Do 30 km</option>
+              <option value="0">Całe miasto i okolica</option>
+              <option value="5">Do 5 km od GPS</option>
+              <option value="15">Do 15 km od GPS</option>
+              <option value="30">Do 30 km od GPS</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-2">Objawy lub specjalizacja</label>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-medium text-muted">Opisz objawy lub wpisz lekarza</label>
+            <button
+              type="button"
+              id="btn-voice"
+              onclick="startVoiceInput()"
+              class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+              title="Podyktuj objawy głosowo"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+              <span id="voice-label">Podyktuj</span>
+            </button>
+          </div>
           <textarea
             id="input-symptoms"
             rows="2"
-            placeholder="Opisz krótko objawy lub wpisz lekarza..."
+            placeholder="Co Ci dolega albo jakiego specjalisty szukasz?"
             class="liquid-input w-full rounded-2xl p-4 text-sm sm:text-base resize-none"
           ></textarea>
         </div>
 
-        <button
-          id="btn-search-doctors"
-          onclick="searchDoctors()"
-          class="btn-primary w-full py-3.5 px-6 rounded-2xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <span>Szukaj najszybszych terminów</span>
-        </button>
+        <!-- Clean Children Toggle + Submit -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+          <button
+            type="button"
+            onclick="toggleChildrenMode()"
+            class="flex items-center gap-3 text-left cursor-pointer group"
+          >
+            <div id="children-track" class="switch-track">
+              <div class="switch-thumb"></div>
+            </div>
+            <div>
+              <span class="text-sm font-medium block leading-tight">Wizyta dla dziecka</span>
+              <span class="text-[11px] text-subtle">Pokaż poradnie dziecięce</span>
+            </div>
+          </button>
+
+          <button
+            id="btn-search-doctors"
+            onclick="searchDoctors()"
+            class="btn-primary sm:w-auto w-full py-3.5 px-7 rounded-2xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span>Szukaj najszybszych terminów</span>
+          </button>
+        </div>
       </section>
 
       <!-- Error -->
-      <div id="doctors-error" class="hidden liquid-glass border-red-500/40 rounded-2xl p-4 text-sm text-red-400"></div>
+      <div id="doctors-error" class="hidden liquid-glass border-rose-500/40 rounded-2xl p-4 text-sm text-rose-400"></div>
+
+      <!-- Skeleton Loading -->
+      <div id="doctors-skeleton" class="hidden space-y-4">
+        <div class="liquid-glass rounded-3xl p-6 space-y-3">
+          <div class="h-3 w-28 rounded-full skeleton"></div>
+          <div class="h-6 w-64 rounded-lg skeleton"></div>
+          <div class="h-4 w-full rounded-lg skeleton"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="liquid-glass rounded-3xl p-5 space-y-3">
+            <div class="h-5 w-3/4 rounded-lg skeleton"></div>
+            <div class="h-3 w-1/2 rounded-lg skeleton"></div>
+            <div class="h-3 w-2/3 rounded-lg skeleton"></div>
+            <div class="pt-4 flex justify-between"><div class="h-7 w-24 rounded-lg skeleton"></div><div class="h-8 w-28 rounded-xl skeleton"></div></div>
+          </div>
+          <div class="liquid-glass rounded-3xl p-5 space-y-3">
+            <div class="h-5 w-3/4 rounded-lg skeleton"></div>
+            <div class="h-3 w-1/2 rounded-lg skeleton"></div>
+            <div class="h-3 w-2/3 rounded-lg skeleton"></div>
+            <div class="pt-4 flex justify-between"><div class="h-7 w-24 rounded-lg skeleton"></div><div class="h-8 w-28 rounded-xl skeleton"></div></div>
+          </div>
+        </div>
+      </div>
 
       <!-- Emergency 112 -->
-      <div id="emergency-banner" class="hidden liquid-glass border-red-500/50 rounded-3xl p-6">
+      <div id="emergency-banner" class="hidden liquid-glass border-rose-500/50 rounded-3xl p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-red-500">Stan nagły</span>
-            <h2 class="text-lg font-bold mt-0.5">Wezwij natychmiastową pomoc</h2>
-            <p id="emergency-summary" class="text-sm text-muted mt-1"></p>
+          <div class="space-y-1">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold badge-rose">Stan nagły</span>
+            <h2 class="text-lg font-bold pt-1">Nie czekaj na wizytę — wezwij pomoc</h2>
+            <p id="emergency-summary" class="text-sm text-muted leading-relaxed"></p>
           </div>
-          <a href="tel:112" class="px-6 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm text-center shrink-0 transition-colors">
+          <a href="tel:112" class="px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm text-center shrink-0 transition-colors shadow-lg shadow-rose-600/25">
             Zadzwoń 112
           </a>
         </div>
       </div>
 
       <!-- Recommendation Card -->
-      <div id="ai-triage-card" class="hidden liquid-glass rounded-3xl p-6">
-        <span class="text-[11px] font-medium uppercase tracking-wider text-muted">Zalecana poradnia</span>
-        <h2 id="ai-specialist-name" class="text-xl font-bold mt-1"></h2>
-        <p id="ai-summary" class="text-sm text-muted mt-1.5 leading-relaxed"></p>
+      <div id="triage-card" class="hidden liquid-glass rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-medium text-subtle">Rekomendowana poradnia</span>
+            <h2 id="triage-specialist-name" class="text-xl font-bold mt-0.5"></h2>
+          </div>
+          <span id="triage-referral-badge" class="px-3 py-1 rounded-full text-xs font-semibold"></span>
+        </div>
+        <p id="triage-summary" class="text-sm text-muted leading-relaxed"></p>
+        <div id="triage-tip-box" class="rounded-2xl p-3.5 btn-secondary flex items-start gap-2.5 text-xs text-muted">
+          <svg class="w-4 h-4 shrink-0 mt-0.5 text-subtle" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="triage-tip"></span>
+        </div>
       </div>
 
-      <!-- Results Grid -->
-      <div id="nfz-results-wrapper" class="hidden space-y-4">
-        <div class="flex items-center justify-between px-1">
-          <h3 class="text-sm font-semibold">Najbliższe terminy</h3>
-          <span id="results-count" class="text-xs text-muted"></span>
+      <!-- Results Wrapper + Live Filters -->
+      <div id="results-wrapper" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+          <div>
+            <h3 class="text-base font-semibold">Dostępne placówki</h3>
+            <span id="results-count" class="text-xs text-subtle"></span>
+          </div>
+
+          <select id="select-sort" onchange="renderFilteredResults()" class="liquid-input rounded-xl px-3 py-2 text-xs font-medium cursor-pointer sm:w-auto w-full">
+            <option value="fastest">Sortuj: Najszybszy termin</option>
+            <option value="queue">Sortuj: Najkrótsza kolejka (osoby)</option>
+            <option value="distance">Sortuj: Najbliżej (GPS)</option>
+          </select>
         </div>
-        <div id="nfz-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Instant Client-Side Filter Chips -->
+        <div class="flex flex-wrap items-center gap-2 px-1">
+          <button type="button" onclick="toggleFilter('exactDate')" id="chip-exactDate" class="filter-chip px-3 py-1.5 rounded-full text-xs cursor-pointer">Tylko z dokładną datą</button>
+          <button type="button" onclick="toggleFilter('carPark')" id="chip-carPark" class="filter-chip px-3 py-1.5 rounded-full text-xs cursor-pointer">Parking</button>
+          <button type="button" onclick="toggleFilter('elevator')" id="chip-elevator" class="filter-chip px-3 py-1.5 rounded-full text-xs cursor-pointer">Winda</button>
+          <button type="button" onclick="toggleFilter('ramp')" id="chip-ramp" class="filter-chip px-3 py-1.5 rounded-full text-xs cursor-pointer">Podjazd</button>
+          <button type="button" onclick="toggleFilter('toilet')" id="chip-toilet" class="filter-chip px-3 py-1.5 rounded-full text-xs cursor-pointer">Toaleta</button>
+        </div>
+
+        <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </main>
 
-    <!-- SECTION 2: DRUGS -->
+    <!-- ==================== SECTION 2: DRUGS & INTERACTIONS ==================== -->
     <section id="section-drugs" class="hidden space-y-6">
-      <div class="liquid-glass rounded-3xl p-5 sm:p-7">
-        <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-2">Nazwa leku lub substancji</label>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <input
-            id="input-drug"
-            type="text"
-            placeholder="Wpisz nazwę leku..."
-            onkeydown="if(event.key==='Enter') searchDrug()"
-            class="liquid-input flex-1 rounded-2xl px-4 py-3.5 text-sm sm:text-base"
-          />
-          <button
-            id="btn-search-drug"
-            onclick="searchDrug()"
-            class="btn-primary px-7 py-3.5 rounded-2xl font-semibold text-sm sm:text-base cursor-pointer"
-          >
-            Sprawdź
-          </button>
+      <div class="liquid-glass rounded-3xl p-5 sm:p-7 space-y-5">
+        <!-- Inner Mode Toggle -->
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="tab-container inline-flex p-1 rounded-xl">
+            <button id="subtab-drug-info" onclick="switchDrugMode('info')" class="tab-active px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Informacje o leku</button>
+            <button id="subtab-drug-inter" onclick="switchDrugMode('interactions')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted cursor-pointer">Sprawdź interakcje</button>
+          </div>
+        </div>
+
+        <!-- Mode A: Single Drug Info -->
+        <div id="drug-mode-info">
+          <label class="block text-xs font-medium text-muted mb-2">Nazwa leku lub substancji czynnej</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input
+              id="input-drug"
+              type="text"
+              placeholder="Wpisz nazwę leku..."
+              onkeydown="if(event.key==='Enter') searchDrug()"
+              class="liquid-input flex-1 rounded-2xl px-4 py-3.5 text-sm sm:text-base"
+            />
+            <button
+              id="btn-search-drug"
+              onclick="searchDrug()"
+              class="btn-primary px-7 py-3.5 rounded-2xl font-semibold text-sm sm:text-base cursor-pointer shrink-0"
+            >
+              Sprawdź
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode B: Drug Interactions -->
+        <div id="drug-mode-interactions" class="hidden space-y-3">
+          <label class="block text-xs font-medium text-muted">Wpisz leki do sprawdzenia (oddzielone przecinkiem)</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input
+              id="input-interactions"
+              type="text"
+              placeholder="Wpisz co najmniej dwa leki, np. lek 1, lek 2..."
+              onkeydown="if(event.key==='Enter') checkInteractions()"
+              class="liquid-input flex-1 rounded-2xl px-4 py-3.5 text-sm sm:text-base"
+            />
+            <button
+              id="btn-check-interactions"
+              onclick="checkInteractions()"
+              class="btn-primary px-7 py-3.5 rounded-2xl font-semibold text-sm sm:text-base cursor-pointer shrink-0"
+            >
+              Porównaj
+            </button>
+          </div>
         </div>
       </div>
 
-      <div id="drug-error" class="hidden liquid-glass border-red-500/40 rounded-2xl p-4 text-sm text-red-400"></div>
+      <div id="drug-error" class="hidden liquid-glass border-rose-500/40 rounded-2xl p-4 text-sm text-rose-400"></div>
 
+      <!-- Drug Info Result -->
       <div id="drug-result-card" class="hidden liquid-glass rounded-3xl p-6 sm:p-7 space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-soft pb-5">
-          <div>
-            <h2 id="drug-name" class="text-2xl font-bold"></h2>
-            <p class="text-sm text-muted mt-1">Substancja czynna: <span id="drug-substance" class="font-medium" style="color: var(--text-main);"></span></p>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="drug-name" class="text-2xl font-bold"></h2>
+              <span id="drug-rx-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold btn-secondary"></span>
+            </div>
+            <p class="text-sm text-muted">Substancja czynna: <span id="drug-substance" class="font-medium" style="color: var(--text-main);"></span></p>
           </div>
-          <div class="px-3.5 py-2 rounded-xl btn-secondary text-right">
-            <span class="block text-[10px] uppercase tracking-wider text-muted">Refundacja</span>
-            <span id="drug-reimbursement" class="text-xs sm:text-sm font-semibold"></span>
+
+          <div class="flex items-center gap-2">
+            <div class="px-3.5 py-2 rounded-xl btn-secondary text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-subtle">Refundacja</span>
+              <span id="drug-reimbursement" class="text-xs sm:text-sm font-semibold"></span>
+            </div>
+            <button
+              type="button"
+              id="btn-save-drug"
+              onclick="toggleSaveCurrentDrug()"
+              class="btn-secondary w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer"
+              title="Zapisz lek"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </button>
           </div>
         </div>
 
         <div>
-          <h3 class="text-xs font-medium uppercase tracking-wider text-muted mb-2">Zastosowanie</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-subtle mb-2">Działanie i zastosowanie</h3>
           <p id="drug-usage" class="text-sm sm:text-base leading-relaxed"></p>
         </div>
 
+        <div class="rounded-2xl p-4 badge-amber text-xs sm:text-sm flex items-start gap-2.5">
+          <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span id="drug-warnings"></span>
+        </div>
+
         <div>
-          <h3 class="text-xs font-medium uppercase tracking-wider text-muted mb-3">Zamienniki</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-subtle mb-3">Odpowiedniki</h3>
           <div id="drug-substitutes" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
+
+      <!-- Interactions Result -->
+      <div id="interactions-result-card" class="hidden liquid-glass rounded-3xl p-6 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-soft pb-4">
+          <div>
+            <span id="inter-severity-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2"></span>
+            <h2 id="inter-title" class="text-xl font-bold"></h2>
+          </div>
+          <div id="inter-drugs-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <p id="inter-summary" class="text-sm sm:text-base leading-relaxed text-muted"></p>
+
+        <div class="rounded-2xl p-4 btn-secondary text-sm">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-subtle mb-1">Zalecenie</span>
+          <p id="inter-recommendation"></p>
+        </div>
+      </div>
     </section>
+
+    <!-- ==================== SECTION 3: SAVED ==================== -->
+    <section id="section-saved" class="hidden space-y-6">
+      <div class="space-y-3">
+        <h2 class="text-base font-semibold px-1">Zapisane placówki</h2>
+        <div id="saved-clinics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div class="space-y-3 pt-2">
+        <h2 class="text-base font-semibold px-1">Zapisane leki</h2>
+        <div id="saved-drugs-list" class="flex flex-wrap gap-2.5"></div>
+      </div>
+    </section>
+
+    <footer class="mt-12 text-center text-[11px] text-subtle">
+      Informacje mają charakter poglądowy i nie zastępują konsultacji z lekarzem ani farmaceutą.
+    </footer>
   </div>
+
+  <!-- Soft Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl btn-primary text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
     let userCoords = null;
+    let childrenMode = false;
+    let currentItems = [];
+    let currentDrugObj = null;
+    let activeFilters = { exactDate: false, carPark: false, elevator: false, ramp: false, toilet: false };
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
+    // ---- Theme ----
     function updateThemeIcons() {
       const isLight = document.documentElement.classList.contains('light');
       document.getElementById('icon-sun').classList.toggle('hidden', !isLight);
       document.getElementById('icon-moon').classList.toggle('hidden', isLight);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', isLight ? '#f3f5f9' : '#090a0f');
     }
 
     function toggleTheme() {
@@ -359,38 +691,72 @@
       }
       updateThemeIcons();
     }
-
     updateThemeIcons();
 
+    // ---- Navigation ----
     function switchTab(tab) {
-      const docSec = document.getElementById('section-doctors');
-      const drugSec = document.getElementById('section-drugs');
-      const tabDoc = document.getElementById('tab-doctors');
-      const tabDrug = document.getElementById('tab-drugs');
-
-      if (tab === 'doctors') {
-        docSec.classList.remove('hidden');
-        drugSec.classList.add('hidden');
-        tabDoc.classList.add('tab-active');
-        tabDoc.classList.remove('text-muted');
-        tabDrug.classList.remove('tab-active');
-        tabDrug.classList.add('text-muted');
-      } else {
-        docSec.classList.add('hidden');
-        drugSec.classList.remove('hidden');
-        tabDrug.classList.add('tab-active');
-        tabDrug.classList.remove('text-muted');
-        tabDoc.classList.remove('tab-active');
-        tabDoc.classList.add('text-muted');
-      }
+      ['doctors', 'drugs', 'saved'].forEach((t) => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.toggle('tab-active', t === tab);
+        btn.classList.toggle('text-muted', t !== tab);
+      });
+      if (tab === 'saved') renderSavedSection();
     }
 
+    function switchDrugMode(mode) {
+      const isInfo = mode === 'info';
+      document.getElementById('drug-mode-info').classList.toggle('hidden', !isInfo);
+      document.getElementById('drug-mode-interactions').classList.toggle('hidden', isInfo);
+      document.getElementById('drug-result-card').classList.add('hidden');
+      document.getElementById('interactions-result-card').classList.add('hidden');
+      document.getElementById('drug-error').classList.add('hidden');
+
+      document.getElementById('subtab-drug-info').classList.toggle('tab-active', isInfo);
+      document.getElementById('subtab-drug-info').classList.toggle('text-muted', !isInfo);
+      document.getElementById('subtab-drug-inter').classList.toggle('tab-active', !isInfo);
+      document.getElementById('subtab-drug-inter').classList.toggle('text-muted', isInfo);
+    }
+
+    function toggleChildrenMode() {
+      childrenMode = !childrenMode;
+      document.getElementById('children-track').classList.toggle('checked', childrenMode);
+    }
+
+    // ---- Voice Dictation (Web Speech API) ----
+    function startVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Twoja przeglądarka nie obsługuje dyktowania głosowego.');
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'pl-PL';
+      rec.interimResults = false;
+      const label = document.getElementById('voice-label');
+      label.textContent = 'Słucham...';
+
+      rec.onresult = (e) => {
+        const text = e.results?.[0]?.[0]?.transcript || '';
+        if (text) {
+          document.getElementById('input-symptoms').value = text;
+          showToast('Rozpoznano mowę');
+        }
+      };
+      rec.onerror = () => showToast('Nie udało się rozpoznać mowy.');
+      rec.onend = () => { label.textContent = 'Podyktuj'; };
+      rec.start();
+    }
+
+    // ---- GPS ----
     function detectLocation() {
       const btn = document.getElementById('btn-gps');
       const input = document.getElementById('input-locality');
-      if (!navigator.geolocation) return;
-
-      btn.textContent = '...';
+      if (!navigator.geolocation) {
+        showToast('Brak obsługi GPS w przeglądarce.');
+        return;
+      }
+      btn.querySelector('span').textContent = '...';
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           userCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
@@ -399,11 +765,13 @@
             const data = await res.json();
             const city = data.address?.city || data.address?.town || data.address?.village || data.address?.municipality || '';
             if (city) input.value = city;
+            showToast(city ? `Lokalizacja: ${city}` : 'Pobrano pozycję GPS');
           } catch (_) {}
-          btn.textContent = '✓ GPS';
+          btn.querySelector('span').textContent = '✓';
         },
         () => {
-          btn.textContent = 'GPS';
+          btn.querySelector('span').textContent = 'GPS';
+          showToast('Brak dostępu do GPS');
         },
         { timeout: 6000 }
       );
@@ -414,32 +782,22 @@
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
       const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     function getWaitScore(item) {
-      if (typeof item.avgDays === 'number' && item.avgDays > 0) return item.avgDays;
-      const d = (item.rawDate || item.date || '').toString().trim();
-
-      const isoMatch = d.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (isoMatch) {
-        const target = new Date(`${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}T00:00:00`);
-        return Math.max(0, Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24)));
+      if (item.rawDate) {
+        const iso = item.rawDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (iso) {
+          const target = new Date(`${iso[1]}-${iso[2]}-${iso[3]}T00:00:00`);
+          return Math.max(0, Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24)));
+        }
       }
-
-      const plMatch = d.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
-      if (plMatch) {
-        const target = new Date(`${plMatch[3]}-${plMatch[2]}-${plMatch[1]}T00:00:00`);
-        return Math.max(0, Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24)));
-      }
-
+      if (typeof item.avgDays === 'number' && item.avgDays > 0) return item.avgDays + 0.5;
+      const d = (item.date || '').toString();
       const daysMatch = d.match(/~?(\d+)\s*dni/i);
-      if (daysMatch) return parseInt(daysMatch[1], 10);
-
+      if (daysMatch) return parseInt(daysMatch[1], 10) + 0.5;
       return 999999;
     }
 
@@ -450,6 +808,326 @@
       return raw.replace(/w NFZ/gi, '').replace(/\s+—\s+/, ' • ').trim();
     }
 
+    // ---- Saved (LocalStorage) ----
+    function getSavedClinics() {
+      try { return JSON.parse(localStorage.getItem('saved_clinics') || '[]'); } catch { return []; }
+    }
+    function getSavedDrugs() {
+      try { return JSON.parse(localStorage.getItem('saved_drugs') || '[]'); } catch { return []; }
+    }
+    function updateSavedBadge() {
+      const total = getSavedClinics().length + getSavedDrugs().length;
+      const badge = document.getElementById('saved-badge');
+      badge.textContent = total;
+      badge.classList.toggle('hidden', total === 0);
+    }
+    updateSavedBadge();
+
+    function isClinicSaved(id) {
+      return getSavedClinics().some((c) => c.id === id);
+    }
+
+    function toggleSaveClinic(id) {
+      const list = getSavedClinics();
+      const idx = list.findIndex((c) => c.id === id);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast('Usunięto z zapisanych');
+      } else {
+        const found = currentItems.find((i) => i.id === id);
+        if (!found) return;
+        list.unshift(found);
+        showToast('Dodano placówkę do zapisanych');
+      }
+      localStorage.setItem('saved_clinics', JSON.stringify(list));
+      updateSavedBadge();
+      if (!document.getElementById('section-doctors').classList.contains('hidden')) renderFilteredResults();
+      if (!document.getElementById('section-saved').classList.contains('hidden')) renderSavedSection();
+    }
+
+    function toggleSaveCurrentDrug() {
+      if (!currentDrugObj) return;
+      const list = getSavedDrugs();
+      const idx = list.findIndex((d) => d.name.toLowerCase() === currentDrugObj.name.toLowerCase());
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast('Usunięto lek z zapisanych');
+      } else {
+        list.unshift({ name: currentDrugObj.name, activeSubstance: currentDrugObj.activeSubstance });
+        showToast('Zapisano lek');
+      }
+      localStorage.setItem('saved_drugs', JSON.stringify(list));
+      updateSavedBadge();
+      updateDrugSaveButton();
+    }
+
+    function updateDrugSaveButton() {
+      if (!currentDrugObj) return;
+      const saved = getSavedDrugs().some((d) => d.name.toLowerCase() === currentDrugObj.name.toLowerCase());
+      const svg = document.querySelector('#btn-save-drug svg');
+      svg.setAttribute('fill', saved ? 'currentColor' : 'none');
+    }
+
+    // ---- Share & Calendar (.ics) ----
+    async function shareClinic(id) {
+      const item = currentItems.find((i) => i.id === id) || getSavedClinics().find((i) => i.id === id);
+      if (!item) return;
+      const text = `${item.provider}\n${item.place || item.benefit}\nAdres: ${item.address}${item.locality ? ', ' + item.locality : ''}\nTermin: ${formatDisplayDate(item.rawDate || item.date)}${item.phone ? '\nTel: ' + item.phone : ''}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: item.provider, text });
+          return;
+        } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Skopiowano dane placówki');
+      } catch (_) {
+        showToast('Nie udało się skopiować');
+      }
+    }
+
+    function downloadIcs(id) {
+      const item = currentItems.find((i) => i.id === id) || getSavedClinics().find((i) => i.id === id);
+      if (!item) return;
+
+      let startDate = new Date();
+      let summary = `Zadzwoń do: ${item.provider}`;
+      if (item.rawDate && /^\d{4}-\d{2}-\d{2}$/.test(item.rawDate)) {
+        const [y, m, d] = item.rawDate.split('-').map(Number);
+        startDate = new Date(y, m - 1, d, 9, 0, 0);
+        summary = `Termin wizyty: ${item.provider}`;
+      } else {
+        startDate.setDate(startDate.getDate() + 1);
+        startDate.setHours(8, 30, 0, 0);
+      }
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const fmt = (dt) => `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+      const endDate = new Date(startDate.getTime() + 30 * 60000);
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//ZnajdzLekarza//PL',
+        'BEGIN:VEVENT',
+        `DTSTART:${fmt(startDate)}`,
+        `DTEND:${fmt(endDate)}`,
+        `SUMMARY:${summary}`,
+        `LOCATION:${item.address}${item.locality ? ', ' + item.locality : ''}`,
+        `DESCRIPTION:${item.place || item.benefit}${item.phone ? ' | Tel: ' + item.phone : ''}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wizyta.ics';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Pobrano przypomnienie do kalendarza');
+    }
+
+    // ---- Filters & Card Rendering ----
+    function toggleFilter(key) {
+      activeFilters[key] = !activeFilters[key];
+      document.getElementById(`chip-${key}`).classList.toggle('active', activeFilters[key]);
+      renderFilteredResults();
+    }
+
+    function createClinicCardHtml(item, isFastest) {
+      const saved = isClinicSaved(item.id);
+      const displayDate = formatDisplayDate(item.rawDate || item.date);
+      const mapQuery = encodeURIComponent(`${item.provider} ${item.address} ${item.locality}`);
+      const phoneClean = item.phone ? item.phone.replace(/[^+\d]/g, '') : '';
+
+      const badges = [];
+      if (item.forChildren) badges.push('Dla dzieci');
+      if (item.carPark) badges.push('Parking');
+      if (item.elevator) badges.push('Winda');
+      if (item.ramp) badges.push('Podjazd');
+      if (item.toilet) badges.push('Toaleta');
+      if (typeof item._distanceKm === 'number') badges.push(`${item._distanceKm.toFixed(1)} km`);
+
+      const queueDetails = [];
+      if (typeof item.awaiting === 'number') queueDetails.push(`${item.awaiting} os. w kolejce`);
+      if (typeof item.removed === 'number' && item.removed > 0) queueDetails.push(`przyjęto ${item.removed}/mies.`);
+      if (item.dateUpdated) queueDetails.push(`akt. ${formatDisplayDate(item.dateUpdated)}`);
+
+      return `
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${isFastest ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold badge-emerald">Najszybszy termin</span>` : ''}
+              ${item.rawDate ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium btn-secondary text-muted">Potwierdzona data</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="downloadIcs('${escapeHtml(item.id)}')" class="btn-secondary w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer" title="Dodaj przypomnienie do kalendarza">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </button>
+              <button type="button" onclick="shareClinic('${escapeHtml(item.id)}')" class="btn-secondary w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer" title="Udostępnij">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+              </button>
+              <button type="button" onclick="toggleSaveClinic('${escapeHtml(item.id)}')" class="btn-secondary w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer" title="Zapisz placówkę">
+                <svg class="w-3.5 h-3.5" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-base font-semibold leading-snug line-clamp-2">${escapeHtml(item.provider)}</h4>
+            <p class="text-xs text-muted mt-1">${escapeHtml(item.place || item.benefit)}</p>
+          </div>
+
+          <p class="text-xs text-subtle flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            </svg>
+            <span>${escapeHtml(item.address)}${item.locality ? `, ${escapeHtml(item.locality)}` : ''}</span>
+          </p>
+
+          ${queueDetails.length > 0 ? `
+            <p class="text-[11px] text-subtle flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              ${queueDetails.map((q) => `<span>• ${escapeHtml(q)}</span>`).join('')}
+            </p>
+          ` : ''}
+
+          ${badges.length > 0 ? `
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              ${badges.map((b) => `<span class="px-2 py-0.5 rounded-md btn-secondary text-[11px] text-muted">${escapeHtml(b)}</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="pt-3.5 border-t border-soft flex items-center justify-between gap-3">
+          <div>
+            <span class="block text-[10px] uppercase tracking-wider text-subtle">Najbliższy termin</span>
+            <span class="text-sm font-semibold">${escapeHtml(displayDate)}</span>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=${mapQuery}"
+              target="_blank"
+              rel="noopener"
+              class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium"
+            >
+              Mapa
+            </a>
+            ${phoneClean ? `
+              <a
+                href="tel:${phoneClean}"
+                class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold"
+              >
+                Zadzwoń
+              </a>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFilteredResults() {
+      const sortMode = document.getElementById('select-sort').value;
+      const grid = document.getElementById('results-grid');
+
+      let filtered = currentItems.filter((item) => {
+        if (activeFilters.exactDate && !item.rawDate) return false;
+        if (activeFilters.carPark && !item.carPark) return false;
+        if (activeFilters.elevator && !item.elevator) return false;
+        if (activeFilters.ramp && !item.ramp) return false;
+        if (activeFilters.toilet && !item.toilet) return false;
+        return true;
+      });
+
+      if (sortMode === 'fastest') {
+        filtered.sort((a, b) => getWaitScore(a) - getWaitScore(b));
+      } else if (sortMode === 'queue') {
+        filtered.sort((a, b) => (a.awaiting ?? 999999) - (b.awaiting ?? 999999));
+      } else if (sortMode === 'distance') {
+        filtered.sort((a, b) => (a._distanceKm ?? 999999) - (b._distanceKm ?? 999999));
+      }
+
+      document.getElementById('results-count').textContent = `${filtered.length} z ${currentItems.length} placówek`;
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 liquid-card rounded-2xl p-6 text-center text-sm text-muted">
+            Brak placówek spełniających zaznaczone filtry. Wyłącz część filtrów powyżej.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((item, idx) => {
+        const isFastest = sortMode === 'fastest' && idx === 0 && getWaitScore(item) < 999999;
+        const card = document.createElement('article');
+        card.className = 'liquid-card rounded-3xl p-5 flex flex-col justify-between gap-4';
+        card.innerHTML = createClinicCardHtml(item, isFastest);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSavedSection() {
+      const clinics = getSavedClinics();
+      const drugs = getSavedDrugs();
+
+      const cGrid = document.getElementById('saved-clinics-grid');
+      cGrid.innerHTML = '';
+      if (clinics.length === 0) {
+        cGrid.innerHTML = '<div class="md:col-span-2 liquid-glass rounded-2xl p-6 text-center text-sm text-muted">Nie masz jeszcze zapisanych placówek.</div>';
+      } else {
+        clinics.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'liquid-card rounded-3xl p-5 flex flex-col justify-between gap-4';
+          card.innerHTML = createClinicCardHtml(item, false);
+          cGrid.appendChild(card);
+        });
+      }
+
+      const dList = document.getElementById('saved-drugs-list');
+      dList.innerHTML = '';
+      if (drugs.length === 0) {
+        dList.innerHTML = '<div class="w-full liquid-glass rounded-2xl p-6 text-center text-sm text-muted">Nie masz jeszcze zapisanych leków.</div>';
+      } else {
+        drugs.forEach((d) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'liquid-card rounded-2xl px-4 py-3 flex items-center gap-3';
+          wrap.innerHTML = `
+            <button type="button" onclick="openSavedDrug('${escapeHtml(d.name)}')" class="text-left cursor-pointer">
+              <span class="text-sm font-semibold block">${escapeHtml(d.name)}</span>
+              <span class="text-xs text-muted">${escapeHtml(d.activeSubstance || '')}</span>
+            </button>
+            <button type="button" onclick="removeSavedDrug('${escapeHtml(d.name)}')" class="btn-secondary w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" title="Usuń">✕</button>
+          `;
+          dList.appendChild(wrap);
+        });
+      }
+    }
+
+    function openSavedDrug(name) {
+      switchTab('drugs');
+      switchDrugMode('info');
+      searchDrug(name);
+    }
+
+    function removeSavedDrug(name) {
+      const list = getSavedDrugs().filter((d) => d.name.toLowerCase() !== name.toLowerCase());
+      localStorage.setItem('saved_drugs', JSON.stringify(list));
+      updateSavedBadge();
+      renderSavedSection();
+    }
+
+    // ---- Main Doctor Search ----
     async function searchDoctors() {
       const locality = document.getElementById('input-locality').value.trim();
       const symptoms = document.getElementById('input-symptoms').value.trim();
@@ -457,14 +1135,14 @@
 
       const btn = document.getElementById('btn-search-doctors');
       const errBox = document.getElementById('doctors-error');
+      const skeleton = document.getElementById('doctors-skeleton');
       const emergBanner = document.getElementById('emergency-banner');
-      const aiCard = document.getElementById('ai-triage-card');
-      const resultsWrap = document.getElementById('nfz-results-wrapper');
-      const resultsGrid = document.getElementById('nfz-results-grid');
+      const triageCard = document.getElementById('triage-card');
+      const resultsWrap = document.getElementById('results-wrapper');
 
       errBox.classList.add('hidden');
       emergBanner.classList.add('hidden');
-      aiCard.classList.add('hidden');
+      triageCard.classList.add('hidden');
       resultsWrap.classList.add('hidden');
 
       if (!symptoms) {
@@ -474,7 +1152,7 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'Szukam...';
+      skeleton.classList.remove('hidden');
 
       try {
         const aiRes = await fetch('/api/ai', {
@@ -491,14 +1169,25 @@
           return;
         }
 
-        document.getElementById('ai-specialist-name').textContent = aiData.specialistName;
-        document.getElementById('ai-summary').textContent = aiData.summary;
-        aiCard.classList.remove('hidden');
+        document.getElementById('triage-specialist-name').textContent = aiData.specialistName;
+        document.getElementById('triage-summary').textContent = aiData.summary;
+        document.getElementById('triage-tip').textContent = aiData.preparationTip;
+
+        const refBadge = document.getElementById('triage-referral-badge');
+        if (aiData.referralRequired) {
+          refBadge.textContent = 'Wymagane skierowanie';
+          refBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold badge-amber';
+        } else {
+          refBadge.textContent = 'Bez skierowania';
+          refBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold badge-emerald';
+        }
+        triageCard.classList.remove('hidden');
 
         const nfzParams = new URLSearchParams({
           benefit: aiData.nfzKeyword,
           locality,
-          caseType: '1'
+          caseType: '1',
+          children: childrenMode ? 'true' : 'false'
         });
 
         const nfzRes = await fetch(`/api/nfz?${nfzParams.toString()}`);
@@ -507,98 +1196,36 @@
 
         let items = Array.isArray(nfzData.items) ? nfzData.items : [];
 
-        if (radiusKm > 0 && userCoords) {
-          const filtered = items.filter((item) => {
-            const dist = calcDistanceKm(userCoords.lat, userCoords.lon, item.latitude, item.longitude);
-            item._distanceKm = dist;
-            return dist === null || dist <= radiusKm;
-          });
-          if (filtered.length > 0) items = filtered;
-        } else if (userCoords) {
+        if (userCoords) {
           items.forEach((item) => {
             item._distanceKm = calcDistanceKm(userCoords.lat, userCoords.lon, item.latitude, item.longitude);
           });
+          if (radiusKm > 0) {
+            const within = items.filter((i) => i._distanceKm === null || i._distanceKm <= radiusKm);
+            if (within.length > 0) items = within;
+          }
         }
 
-        items.sort((a, b) => getWaitScore(a) - getWaitScore(b));
+        currentItems = items;
+        // Reset filter chips on fresh search
+        Object.keys(activeFilters).forEach((k) => {
+          activeFilters[k] = false;
+          document.getElementById(`chip-${k}`).classList.remove('active');
+        });
+        document.getElementById('select-sort').value = 'fastest';
 
-        resultsGrid.innerHTML = '';
-        document.getElementById('results-count').textContent = `${items.length} placówek`;
-
-        if (items.length === 0) {
-          resultsGrid.innerHTML = `
-            <div class="md:col-span-2 liquid-card rounded-2xl p-6 text-center text-sm text-muted">
-              Brak dostępnych placówek w wybranej lokalizacji.
-            </div>
-          `;
-        } else {
-          items.forEach((item, idx) => {
-            const isFastest = idx === 0 && getWaitScore(item) < 999999;
-            const displayDate = formatDisplayDate(item.date);
-            const mapQuery = encodeURIComponent(`${item.provider} ${item.address} ${item.locality}`);
-            const phoneClean = item.phone ? item.phone.replace(/[^+\d]/g, '') : '';
-
-            const badges = [];
-            if (item.elevator) badges.push('Winda');
-            if (item.ramp) badges.push('Podjazd');
-            if (item.toilet) badges.push('Toaleta');
-            if (typeof item._distanceKm === 'number') badges.push(`${item._distanceKm.toFixed(1)} km`);
-
-            const card = document.createElement('article');
-            card.className = 'liquid-card rounded-3xl p-5 flex flex-col justify-between gap-4';
-            card.innerHTML = `
-              <div>
-                ${isFastest ? `<span class="inline-block mb-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold btn-primary">Najszybszy</span>` : ''}
-                <h4 class="text-base font-semibold leading-snug line-clamp-2">${item.provider}</h4>
-                <p class="text-xs text-muted mt-1">${item.place || item.benefit}</p>
-                <p class="text-xs text-subtle mt-2">${item.address}${item.locality ? `, ${item.locality}` : ''}</p>
-                ${badges.length > 0 ? `
-                  <div class="flex flex-wrap gap-1.5 mt-3">
-                    ${badges.map(b => `<span class="px-2 py-0.5 rounded-md btn-secondary text-[11px] text-muted">${b}</span>`).join('')}
-                  </div>
-                ` : ''}
-              </div>
-
-              <div class="pt-3.5 border-t border-soft flex items-center justify-between gap-3">
-                <div>
-                  <span class="block text-[10px] uppercase tracking-wider text-subtle">Termin</span>
-                  <span class="text-sm font-semibold">${displayDate}</span>
-                </div>
-
-                <div class="flex items-center gap-2 shrink-0">
-                  <a
-                    href="https://www.google.com/maps/search/?api=1&query=${mapQuery}"
-                    target="_blank"
-                    rel="noopener"
-                    class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium"
-                  >
-                    Mapa
-                  </a>
-                  ${phoneClean ? `
-                    <a
-                      href="tel:${phoneClean}"
-                      class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold"
-                    >
-                      Zadzwoń
-                    </a>
-                  ` : ''}
-                </div>
-              </div>
-            `;
-            resultsGrid.appendChild(card);
-          });
-        }
-
+        renderFilteredResults();
         resultsWrap.classList.remove('hidden');
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Szukaj najszybszych terminów';
+        skeleton.classList.add('hidden');
       }
     }
 
+    // ---- Drug Search ----
     async function searchDrug(overrideName) {
       const input = document.getElementById('input-drug');
       if (overrideName) input.value = overrideName;
@@ -629,10 +1256,14 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Błąd pobierania danych');
 
+        currentDrugObj = data;
         document.getElementById('drug-name').textContent = data.name;
         document.getElementById('drug-substance').textContent = data.activeSubstance;
+        document.getElementById('drug-rx-badge').textContent = data.prescription;
         document.getElementById('drug-reimbursement').textContent = data.reimbursement;
         document.getElementById('drug-usage').textContent = data.usage;
+        document.getElementById('drug-warnings').textContent = data.warnings;
+        updateDrugSaveButton();
 
         const subsWrap = document.getElementById('drug-substitutes');
         subsWrap.innerHTML = '';
@@ -646,7 +1277,7 @@
             subsWrap.appendChild(pill);
           });
         } else {
-          subsWrap.innerHTML = '<span class="text-xs text-muted">Brak zamienników.</span>';
+          subsWrap.innerHTML = '<span class="text-xs text-muted">Brak odpowiedników.</span>';
         }
 
         card.classList.remove('hidden');
@@ -658,7 +1289,68 @@
         btn.textContent = 'Sprawdź';
       }
     }
-  if ('serviceWorker' in navigator) {
+
+    // ---- Drug Interactions Checker ----
+    async function checkInteractions() {
+      const query = document.getElementById('input-interactions').value.trim();
+      const btn = document.getElementById('btn-check-interactions');
+      const errBox = document.getElementById('drug-error');
+      const card = document.getElementById('interactions-result-card');
+
+      errBox.classList.add('hidden');
+      card.classList.add('hidden');
+
+      if (!query || query.length < 4) {
+        errBox.textContent = 'Wpisz nazwy co najmniej dwóch leków (np. oddzielone przecinkiem).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Analizuję...';
+
+      try {
+        const res = await fetch('/api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'interactions', query })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Błąd analizy interakcji');
+
+        const sevBadge = document.getElementById('inter-severity-badge');
+        if (data.severity.includes('wysok')) {
+          sevBadge.textContent = 'Wysokie ryzyko interakcji';
+          sevBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2 badge-rose';
+        } else if (data.severity.includes('umiark')) {
+          sevBadge.textContent = 'Umiarkowane ryzyko';
+          sevBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2 badge-amber';
+        } else {
+          sevBadge.textContent = 'Niskie ryzyko / brak istotnych interakcji';
+          sevBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2 badge-emerald';
+        }
+
+        document.getElementById('inter-title').textContent = data.title;
+        document.getElementById('inter-summary').textContent = data.summary;
+        document.getElementById('inter-recommendation').textContent = data.recommendation;
+
+        const listEl = document.getElementById('inter-drugs-list');
+        listEl.innerHTML = (data.drugsParsed || [])
+          .map((d) => `<span class="px-2.5 py-1 rounded-lg btn-secondary text-xs font-medium">${escapeHtml(d)}</span>`)
+          .join('');
+
+        card.classList.remove('hidden');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Porównaj';
+      }
+    }
+
+    // ---- PWA Service Worker ----
+    if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
