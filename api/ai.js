@@ -109,12 +109,14 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność 
       return res.status(400).json({ error: 'Nieznana akcja.' });
     }
 
-    // Stabilne modele produkcyjne najpierw; przy 503 ponawiamy próbę
+    // Modele Flash Lite z najwyższym limitem (500 RPD / 15 RPM) na początku
     const attempts = [
-      { model: 'gemini-2.5-flash', delay: 0 },
-      { model: 'gemini-2.5-flash-lite', delay: 0 },
-      { model: 'gemini-2.0-flash', delay: 0 },
-      { model: 'gemini-2.5-flash', delay: 600 }
+      { model: 'gemini-3.1-flash-lite', delay: 0 },
+      { model: 'gemini-3.1-flash-lite-preview', delay: 0 },
+      { model: 'gemini-3.5-flash-lite', delay: 0 },
+      { model: 'gemini-3.5-flash-lite-preview', delay: 0 },
+      { model: 'gemini-3.8-flash', delay: 0 },
+      { model: 'gemini-3.6-flash', delay: 0 }
     ];
 
     let lastError = 'Brak odpowiedzi.';
@@ -207,7 +209,6 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność 
 
     console.error('All AI attempts failed:', lastError);
 
-    // Dla wywiadu objawów uruchom awaryjne dopasowanie lokalne, aby placówki NFZ zawsze się załadowały
     if (action === 'triage') {
       return sendAsSse(res, buildLocalFallbackTriage(query.trim()));
     }
