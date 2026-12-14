@@ -1,3 +1,53 @@
+const FALLBACK_TRIAGE_RULES = [
+  { re: /klatc|zawał|dusznoś|udar|paraliż|nieprzytomn|krwotok/i, emerg: true, spec: 'Szpitalny Oddział Ratunkowy (SOR)', kw: 'CHIRURG', ref: false, sum: 'Objawy mogą wymagać pilnej pomocy medycznej. Nie czekaj na wizytę w poradni — skontaktuj się z numerem alarmowym 112.' },
+  { re: /brzuch|żołąd|jelit|zgag|refluks|wątr|trzust|gastro/i, emerg: false, spec: 'Poradnia Gastroenterologiczna', kw: 'GASTROENTEROLOG', ref: true, sum: 'Dolegliwości ze strony układu pokarmowego wymagają konsultacji gastrologicznej lub wcześniejszej oceny lekarza POZ.' },
+  { re: /uch|gardł|krtan|zatok|nos|migdał|słuch|laryngolog/i, emerg: false, spec: 'Poradnia Otolaryngologiczna', kw: 'OTOLARYNGOLOG', ref: true, sum: 'Objawy dotyczące ucha, nosa, gardła lub zatok kwalifikują się do oceny w poradni laryngologicznej.' },
+  { re: /kolan|kręgosłup|plec|staw|bark|kostk|złaman|skręc|ortoped/i, emerg: false, spec: 'Poradnia Ortopedyczna', kw: 'ORTOPED', ref: true, sum: 'Urazy oraz bóle narządu ruchu wymagają konsultacji w poradni ortopedycznej.' },
+  { re: /serc|kołatan|ciśnien|nadciśnien|arytmi|kardiolog/i, emerg: false, spec: 'Poradnia Kardiologiczna', kw: 'KARDIOLOG', ref: true, sum: 'Objawy ze strony układu krążenia wymagają diagnostyki w poradni kardiologicznej.' },
+  { re: /skór|wysypk|trądzik|znamion|pieprzyk|świąd|dermatolog/i, emerg: false, spec: 'Poradnia Dermatologiczna', kw: 'DERMATOLOG', ref: true, sum: 'Zmiany skórne warto skonsultować z lekarzem dermatologiem.' },
+  { re: /ok|ocz|wzrok|widzen|okulist/i, emerg: false, spec: 'Poradnia Okulistyczna', kw: 'OKULIST', ref: true, sum: 'Pogorszenie widzenia lub dolegliwości oczu wymagają badania w poradni okulistycznej.' },
+  { re: /głow|migren|zawrot|drętwien|neurolog/i, emerg: false, spec: 'Poradnia Neurologiczna', kw: 'NEUROLOG', ref: true, sum: 'Nawracające bóle głowy, zawroty lub zaburzenia czucia wymagają oceny neurologicznej.' },
+  { re: /ginekolog|ciąż|miesiączk/i, emerg: false, spec: 'Poradnia Ginekologiczno-Położnicza', kw: 'GINEKOLOG', ref: false, sum: 'Konsultacja w poradni ginekologicznej nie wymaga skierowania.' },
+  { re: /ząb|zęb|dziąs|stomatolog|dentyst/i, emerg: false, spec: 'Poradnia Stomatologiczna', kw: 'STOMATOLOG', ref: false, sum: 'Dolegliwości stomatologiczne wymagają wizyty u lekarza dentysty (bez skierowania).' },
+  { re: /depresj|lęk|bezsennoś|psychiatr/i, emerg: false, spec: 'Poradnia Zdrowia Psychicznego', kw: 'PSYCHIATR', ref: false, sum: 'Konsultacja w poradni zdrowia psychicznego odbywa się bez skierowania.' },
+  { re: /pęcherz|nerk|mocz|prostat|urolog/i, emerg: false, spec: 'Poradnia Urologiczna', kw: 'UROLOG', ref: true, sum: 'Objawy ze strony układu moczowego wymagają diagnostyki urologicznej.' },
+  { re: /tarczyc|hormon|cukrzyc|endokrynolog/i, emerg: false, spec: 'Poradnia Endokrynologiczna', kw: 'ENDOKRYNOLOG', ref: true, sum: 'Zaburzenia hormonalne oraz choroby tarczycy wymagają opieki endokrynologa.' }
+];
+
+function buildLocalFallbackTriage(query) {
+  for (const rule of FALLBACK_TRIAGE_RULES) {
+    if (rule.re.test(query)) {
+      return {
+        isEmergency: rule.emerg,
+        nfzKeyword: rule.kw,
+        referralRequired: rule.ref,
+        specialistName: rule.spec,
+        summary: rule.sum,
+        preparationTip: 'Zabierz ze sobą dokument tożsamości, dotychczasowe wyniki badań oraz listę przyjmowanych leków.'
+      };
+    }
+  }
+  return {
+    isEmergency: false,
+    nfzKeyword: 'CHIRURG',
+    referralRequired: true,
+    specialistName: 'Poradnia specjalistyczna (skonsultuj z lekarzem POZ)',
+    summary: 'W przypadku niespecyficznych objawów pierwszym krokiem jest wizyta u lekarza rodzinnego (POZ), który wystawi odpowiednie skierowanie.',
+    preparationTip: 'Spisz od kiedy występują objawy oraz jakie leki zostały już przyjęte.'
+  };
+}
+
+function sendAsSse(res, obj) {
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+  res.write(`data: ${JSON.stringify({ chunk: JSON.stringify(obj) })}\n\n`);
+  res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+  return res.end();
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Dozwolona tylko metoda POST' });
@@ -5,7 +55,7 @@ module.exports = async function handler(req, res) {
 
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
-    return res.status(500).json({ error: 'Brak klucza API w ustawieniach serwera.' });
+    return res.status(500).json({ error: 'Brak konfiguracji klucza po stronie serwera.' });
   }
 
   try {
@@ -24,9 +74,9 @@ Przeanalizuj wpis użytkownika: "${query.trim()}".
 Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność kluczy:
 {
   "isEmergency": false,
-  "nfzKeyword": "Rdzeń nazwy świadczenia wielkimi literami (bez końcówek fleksyjnych), np. KARDIOLOG, OKULIST, DERMATOLOG, NEUROLOG, LARYNGOLOG, ORTOPED, GINEKOLOG, CHIRURG, UROLOG, STOMATOLOG, PSYCHIATR",
+  "nfzKeyword": "Rdzeń nazwy świadczenia wielkimi literami (bez końcówek fleksyjnych), np. KARDIOLOG, GASTROENTEROLOG, OKULIST, DERMATOLOG, NEUROLOG, OTOLARYNGOLOG, ORTOPED, GINEKOLOG, CHIRURG, UROLOG, STOMATOLOG, PSYCHIATR, ENDOKRYNOLOG",
   "referralRequired": true,
-  "specialistName": "Pełna nazwa poradni, np. Poradnia Kardiologiczna",
+  "specialistName": "Pełna nazwa poradni, np. Poradnia Gastroenterologiczna",
   "summary": "Krótkie wyjaśnienie i zalecenie po polsku (2 zdania)",
   "preparationTip": "Jedna krótka, praktyczna wskazówka co zabrać lub jak się przygotować na wizytę"
 }
@@ -56,19 +106,30 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność 
   "recommendation": "Konkretne zalecenie dla pacjenta (1-2 zdania)"
 }`;
     } else {
-      return res.status(400).json({ error: 'Nieznana akcja API.' });
+      return res.status(400).json({ error: 'Nieznana akcja.' });
     }
 
-    const models = ['gemini-2.5-flash', 'gemini-3-flash-preview'];
-    let lastError = 'Brak odpowiedzi serwera.';
+    // Stabilne modele produkcyjne najpierw; przy 503 ponawiamy próbę
+    const attempts = [
+      { model: 'gemini-2.5-flash', delay: 0 },
+      { model: 'gemini-2.5-flash-lite', delay: 0 },
+      { model: 'gemini-2.0-flash', delay: 0 },
+      { model: 'gemini-2.5-flash', delay: 600 }
+    ];
 
-    for (const model of models) {
+    let lastError = 'Brak odpowiedzi.';
+
+    for (const attempt of attempts) {
+      if (attempt.delay > 0) {
+        await new Promise((r) => setTimeout(r, attempt.delay));
+      }
+
       const controller = new AbortController();
-      const connectTimeout = setTimeout(() => controller.abort(), 8000);
+      const connectTimeout = setTimeout(() => controller.abort(), 12000);
 
       try {
         const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${attempt.model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -83,11 +144,10 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność 
 
         if (!geminiRes.ok) {
           const errJson = await geminiRes.json().catch(() => ({}));
-          lastError = `${model}: ${errJson?.error?.message || `HTTP ${geminiRes.status}`}`;
+          lastError = `${attempt.model} (${geminiRes.status}): ${errJson?.error?.message || 'error'}`;
           continue;
         }
 
-        // Nagłówki SSE dopiero po udanym połączeniu z modelem
         res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
         res.setHeader('Cache-Control', 'no-cache, no-transform');
         res.setHeader('Connection', 'keep-alive');
@@ -122,7 +182,6 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność 
           }
         }
 
-        // Domknięcie ewentualnej końcówki bufora
         const leftover = sseBuffer.trim();
         if (leftover.startsWith('data:')) {
           try {
@@ -139,19 +198,27 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność 
       } catch (e) {
         clearTimeout(connectTimeout);
         if (res.headersSent) {
-          res.write(`data: ${JSON.stringify({ error: e.message })}\n\n`);
+          res.write(`data: ${JSON.stringify({ error: 'Połączenie zostało przerwane. Spróbuj ponownie.' })}\n\n`);
           return res.end();
         }
-        lastError = `${model}: ${e.name === 'AbortError' ? 'Przekroczono czas oczekiwania' : e.message}`;
+        lastError = `${attempt.model}: ${e.name === 'AbortError' ? 'timeout' : e.message}`;
       }
     }
 
-    return res.status(502).json({ error: `Błąd usługi (${lastError})` });
+    console.error('All AI attempts failed:', lastError);
+
+    // Dla wywiadu objawów uruchom awaryjne dopasowanie lokalne, aby placówki NFZ zawsze się załadowały
+    if (action === 'triage') {
+      return sendAsSse(res, buildLocalFallbackTriage(query.trim()));
+    }
+
+    return res.status(502).json({ error: 'Usługa jest chwilowo przeciążona. Spróbuj ponownie za kilka sekund.' });
   } catch (err) {
+    console.error('Server error:', err);
     if (res.headersSent) {
-      res.write(`data: ${JSON.stringify({ error: err.message })}\n\n`);
+      res.write(`data: ${JSON.stringify({ error: 'Wystąpił błąd podczas przetwarzania.' })}\n\n`);
       return res.end();
     }
-    return res.status(500).json({ error: 'Błąd serwera: ' + err.message });
+    return res.status(500).json({ error: 'Wystąpił chwilowy błąd serwera. Spróbuj ponownie.' });
   }
 };
