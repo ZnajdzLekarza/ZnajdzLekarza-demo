@@ -6,7 +6,7 @@
   <title>ZnajdźLekarza</title>
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#030304" id="meta-theme-color" />
+  <meta name="theme-color" content="#000000" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -26,7 +26,7 @@
 
       --surface-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.03) 100%);
       --surface-card: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.022) 100%);
-      --surface-solid: #0f0f12;
+      --surface-solid: #111113;
 
       --border-hairline: rgba(255, 255, 255, 0.13);
       --border-strong: rgba(255, 255, 255, 0.26);
@@ -132,7 +132,9 @@
       color: var(--text-muted);
       transition: color 0.16s ease, background-color 0.16s ease;
     }
+
     .obsidian-pill-tab:hover { color: var(--text-main); }
+
     .obsidian-pill-tab.active {
       background: var(--pill-active-bg);
       color: var(--pill-active-text);
@@ -148,10 +150,12 @@
       -webkit-backdrop-filter: blur(12px);
       transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
+
     .obsidian-field:focus-within {
       border-color: var(--border-strong);
       box-shadow: inset 0 1px 0 var(--specular-top), 0 0 0 3px rgba(255, 255, 255, 0.06);
     }
+
     html.light .obsidian-field:focus-within {
       box-shadow: inset 0 1px 0 var(--specular-top), 0 0 0 3px rgba(9, 9, 11, 0.06);
     }
@@ -163,8 +167,13 @@
       outline: none;
       width: 100%;
     }
+
     .obsidian-raw-input::placeholder { color: var(--text-subtle); }
-    select.obsidian-raw-input option { background-color: var(--surface-solid); color: var(--text-main); }
+
+    select.obsidian-raw-input option {
+      background-color: var(--surface-solid);
+      color: var(--text-main);
+    }
 
     .obsidian-cta {
       background: var(--cta-bg);
@@ -175,7 +184,12 @@
       -webkit-backdrop-filter: blur(14px);
       transition: background 0.16s ease, transform 0.14s ease, border-color 0.16s ease, opacity 0.16s ease;
     }
-    .obsidian-cta:hover:not(:disabled) { background: var(--cta-bg-hover); border-color: var(--border-strong); }
+
+    .obsidian-cta:hover:not(:disabled) {
+      background: var(--cta-bg-hover);
+      border-color: var(--border-strong);
+    }
+
     .obsidian-cta:active:not(:disabled) { transform: scale(0.99); }
     .obsidian-cta:disabled { opacity: 0.48; cursor: not-allowed; }
 
@@ -188,7 +202,17 @@
       transition: transform 0.18s ease, border-color 0.18s ease;
       will-change: transform;
     }
-    .obsidian-card-hover:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+
+    .obsidian-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .obsidian-modal-surface {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 var(--specular-top);
+    }
 
     .obsidian-action {
       background: var(--action-bg);
@@ -197,7 +221,11 @@
       box-shadow: inset 0 1px 0 var(--specular-top);
       transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .obsidian-action:hover { background: var(--action-bg-hover); border-color: var(--border-strong); }
+
+    .obsidian-action:hover {
+      background: var(--action-bg-hover);
+      border-color: var(--border-strong);
+    }
 
     .obsidian-chip {
       background: var(--tag-bg);
@@ -205,7 +233,12 @@
       border: 1px solid var(--tag-border);
       transition: all 0.15s ease;
     }
-    .obsidian-chip:hover { color: var(--text-main); border-color: var(--border-strong); }
+
+    .obsidian-chip:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
     .obsidian-chip.active {
       background: var(--pill-active-bg);
       color: var(--pill-active-text);
@@ -229,7 +262,12 @@
       transition: background-color 0.18s ease, border-color 0.18s ease;
       flex-shrink: 0;
     }
-    .obsidian-switch.checked { background: var(--switch-track-on); border-color: transparent; }
+
+    .obsidian-switch.checked {
+      background: var(--switch-track-on);
+      border-color: transparent;
+    }
+
     .obsidian-switch-knob {
       width: 18px;
       height: 18px;
@@ -241,9 +279,17 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
     }
-    .obsidian-switch.checked .obsidian-switch-knob { transform: translateX(18px); background: var(--switch-knob-on); }
 
-    .hairline-divider { height: 1px; background: var(--divider-line); }
+    .obsidian-switch.checked .obsidian-switch-knob {
+      transform: translateX(18px);
+      background: var(--switch-knob-on);
+    }
+
+    .hairline-divider {
+      height: 1px;
+      background: var(--divider-line);
+    }
+
     .text-muted { color: var(--text-muted); }
     .text-secondary { color: var(--text-secondary); }
     .text-subtle { color: var(--text-subtle); }
@@ -316,11 +362,6 @@
   </script>
 </head>
 <body class="antialiased selection:bg-white/20">
-  <!-- Offline Banner (wymagane przez Google Play) -->
-  <div id="offline-banner" class="hidden bg-amber-500/15 border-b border-amber-500/30 px-4 py-2 text-center text-xs text-amber-300">
-    Tryb offline — brak połączenia z internetem. Twoje <strong>Zapisane</strong> placówki i karta leków działają nadal.
-  </div>
-
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-9 pb-20">
 
     <!-- ==================== HEADER ==================== -->
@@ -333,17 +374,17 @@
               <rect x="2.5" y="10.25" width="23" height="7.5" rx="3.75" fill="currentColor" />
             </svg>
             <span class="text-xl sm:text-[22px] font-semibold tracking-tight">ZnajdźLekarza</span>
-            <span id="pro-header-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase obsidian-tag">PRO</span>
           </a>
 
-          <!-- Mobile Actions: Pro + Theme -->
+          <!-- Mobile Plan Badge + Theme Toggle -->
           <div class="flex md:hidden items-center gap-2">
             <button
-              onclick="openProModal()"
-              id="btn-pro-mobile"
-              class="obsidian-action px-3 h-9 rounded-full text-xs font-semibold cursor-pointer"
+              type="button"
+              onclick="openPremiumModal()"
+              class="plan-badge obsidian-action px-3 h-9 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer"
             >
-              Pro
+              <span class="w-1.5 h-1.5 rounded-full bg-current opacity-80"></span>
+              <span class="plan-badge-text">5 / 5</span>
             </button>
             <button
               onclick="toggleTheme()"
@@ -360,7 +401,7 @@
           </div>
         </div>
 
-        <!-- Pill Navigation -->
+        <!-- Style 01 Pill Navigation -->
         <nav class="obsidian-pill-track rounded-full p-1 grid grid-cols-3 md:flex md:items-center md:gap-1 w-full md:w-auto">
           <button id="tab-doctors" onclick="switchTab('doctors')" class="obsidian-pill-tab active rounded-full px-5 py-2 text-sm text-center cursor-pointer">
             Lekarze
@@ -374,14 +415,16 @@
           </button>
         </nav>
 
-        <!-- Desktop Actions: Pro + Theme -->
-        <div class="hidden md:flex items-center justify-end gap-2 min-w-[140px]">
+        <!-- Desktop Plan Badge + Theme Toggle -->
+        <div class="hidden md:flex items-center justify-end gap-2 min-w-[165px]">
           <button
-            onclick="openProModal()"
-            id="btn-pro-desktop"
-            class="obsidian-action px-3.5 h-10 rounded-full text-xs font-semibold cursor-pointer"
+            type="button"
+            onclick="openPremiumModal()"
+            class="plan-badge obsidian-action px-3.5 h-10 rounded-full text-xs font-medium flex items-center gap-2 cursor-pointer"
+            title="Status planu i limit zapytań"
           >
-            Wersja Pro
+            <span class="w-1.5 h-1.5 rounded-full bg-current opacity-80"></span>
+            <span class="plan-badge-text">Darmowe: 5/5</span>
           </button>
           <button
             onclick="toggleTheme()"
@@ -466,8 +509,7 @@
           ></textarea>
         </div>
 
-        <!-- Wizyta dla dziecka + Szybkie skróty ratunkowe (bez zużywania AI) -->
-        <div class="pt-1 pb-1 flex flex-wrap items-center justify-between gap-3">
+        <div class="pt-1 pb-1 flex items-center justify-between">
           <button
             type="button"
             onclick="toggleChildrenMode()"
@@ -478,25 +520,6 @@
             </div>
             <span class="text-sm font-medium text-secondary">Wizyta dla dziecka</span>
           </button>
-
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              onclick="openNearbyMap('Nocna i Świąteczna Opieka Zdrowotna')"
-              class="obsidian-chip px-3 py-1 rounded-full text-[11px] cursor-pointer"
-              title="Najbliższa opieka nocna i świąteczna NFZ"
-            >
-              Opieka nocna (NiŚOZ)
-            </button>
-            <button
-              type="button"
-              onclick="openNearbyMap('Apteka całodobowa 24h')"
-              class="obsidian-chip px-3 py-1 rounded-full text-[11px] cursor-pointer"
-              title="Najbliższa apteka 24h"
-            >
-              Apteka 24h
-            </button>
-          </div>
         </div>
 
         <button
@@ -506,23 +529,20 @@
         >
           <span>Szukaj najszybszych terminów</span>
         </button>
-
-        <!-- Dyskretnie pokazany status darmowego limitu -->
-        <p id="free-quota-hint" class="text-center text-[11px] text-subtle">
-          Wersja bezpłatna: 5 wyszukiwań dziennie • <button type="button" onclick="openProModal()" class="underline hover:text-[var(--text-main)] cursor-pointer">Odblokuj bez limitu</button>
-        </p>
       </section>
 
       <div id="results-divider" class="hidden max-w-4xl mx-auto hairline-divider my-6"></div>
 
       <div id="doctors-error" class="hidden max-w-2xl mx-auto obsidian-card border-rose-500/40 rounded-2xl p-4 text-sm text-rose-400"></div>
 
+      <!-- Triage Skeleton -->
       <div id="triage-skeleton" class="hidden max-w-4xl mx-auto obsidian-card rounded-2xl p-5 sm:p-6 space-y-3">
         <div class="h-3 w-32 rounded-full skeleton"></div>
         <div class="h-6 w-64 rounded-lg skeleton"></div>
         <div class="h-4 w-full rounded-lg skeleton"></div>
       </div>
 
+      <!-- Emergency 112 -->
       <div id="emergency-banner" class="hidden max-w-4xl mx-auto obsidian-card border-rose-500/50 rounded-2xl p-5 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1.5">
@@ -536,6 +556,7 @@
         </div>
       </div>
 
+      <!-- Triage Recommendation Card -->
       <div id="triage-card" class="hidden max-w-4xl mx-auto obsidian-card rounded-2xl p-5 sm:p-6 space-y-3.5">
         <div class="flex flex-wrap items-start justify-between gap-2.5">
           <div>
@@ -553,6 +574,7 @@
         </div>
       </div>
 
+      <!-- Clinics Skeleton -->
       <div id="clinics-skeleton" class="hidden max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="obsidian-card rounded-2xl p-5 space-y-3">
           <div class="h-5 w-3/4 rounded-lg skeleton"></div>
@@ -574,6 +596,7 @@
         </div>
       </div>
 
+      <!-- Results Wrapper -->
       <div id="results-wrapper" class="hidden max-w-4xl mx-auto space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
@@ -605,22 +628,12 @@
     <!-- ==================== SECTION 2: LEKI & INTERAKCJE ==================== -->
     <section id="section-drugs" class="hidden space-y-6">
       <div class="max-w-2xl mx-auto space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="obsidian-pill-track rounded-full p-1 grid grid-cols-2 max-w-xs w-full">
-            <button id="subtab-drug-info" onclick="switchDrugMode('info')" class="obsidian-pill-tab active rounded-full px-4 py-1.5 text-xs text-center cursor-pointer">
-              Informacje o leku
-            </button>
-            <button id="subtab-drug-inter" onclick="switchDrugMode('interactions')" class="obsidian-pill-tab rounded-full px-4 py-1.5 text-xs text-center cursor-pointer">
-              Interakcje leków
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onclick="openNearbyMap('Apteka całodobowa 24h')"
-            class="obsidian-chip px-3 py-1.5 rounded-full text-xs cursor-pointer"
-          >
-            Apteka 24h w pobliżu
+        <div class="obsidian-pill-track rounded-full p-1 grid grid-cols-2 max-w-sm">
+          <button id="subtab-drug-info" onclick="switchDrugMode('info')" class="obsidian-pill-tab active rounded-full px-4 py-1.5 text-xs text-center cursor-pointer">
+            Informacje o leku
+          </button>
+          <button id="subtab-drug-inter" onclick="switchDrugMode('interactions')" class="obsidian-pill-tab rounded-full px-4 py-1.5 text-xs text-center cursor-pointer">
+            Interakcje leków
           </button>
         </div>
 
@@ -732,37 +745,8 @@
       </div>
     </section>
 
-    <!-- ==================== SECTION 3: ZAPISANE & KARTA PACJENTA ==================== -->
+    <!-- ==================== SECTION 3: ZAPISANE ==================== -->
     <section id="section-saved" class="hidden max-w-4xl mx-auto space-y-7">
-      <!-- Karta pacjenta (lokalna w telefonie, działa offline w gabinecie) -->
-      <div class="obsidian-card rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-semibold">Karta pacjenta (lokalna)</h2>
-            <p class="text-[11px] text-subtle">Zapisywana wyłącznie w pamięci tego urządzenia — dostępna również bez internetu.</p>
-          </div>
-          <button type="button" onclick="savePatientCard()" class="obsidian-action px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
-            Zapisz kartę
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="obsidian-field rounded-xl px-3.5 py-2.5">
-            <label for="card-blood" class="block text-[10px] text-muted mb-0.5">Grupa krwi:</label>
-            <input id="card-blood" type="text" placeholder="np. A Rh+" class="obsidian-raw-input text-xs font-medium" />
-          </div>
-          <div class="obsidian-field rounded-xl px-3.5 py-2.5 sm:col-span-2">
-            <label for="card-allergies" class="block text-[10px] text-muted mb-0.5">Alergie i uczulenia:</label>
-            <input id="card-allergies" type="text" placeholder="np. penicylina, orzechy" class="obsidian-raw-input text-xs font-medium" />
-          </div>
-        </div>
-
-        <div class="obsidian-field rounded-xl px-3.5 py-2.5">
-          <label for="card-meds" class="block text-[10px] text-muted mb-0.5">Przyjmowane na stałe leki i dawki:</label>
-          <textarea id="card-meds" rows="2" placeholder="Wpisz swoje stałe leki, aby mieć je pod ręką na wizycie..." class="obsidian-raw-input text-xs font-medium resize-none"></textarea>
-        </div>
-      </div>
-
       <div class="space-y-3">
         <h2 class="text-sm font-semibold">Zapisane placówki</h2>
         <div id="saved-clinics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -776,54 +760,84 @@
       </div>
     </section>
 
-    <!-- Footer z Polityką Prywatności (wymagane przez Google Play) -->
-    <footer class="mt-14 text-center space-y-2 text-[11px] text-subtle">
-      <p>Informacje mają charakter poglądowy i nie zastępują konsultacji z lekarzem ani farmaceutą.</p>
-      <p>
-        <a href="/polityka-prywatnosci.html" class="underline hover:text-[var(--text-main)] transition-colors">Polityka prywatności i regulamin</a>
-      </p>
+    <footer class="mt-14 text-center text-[11px] text-subtle">
+      Informacje mają charakter poglądowy i nie zastępują konsultacji z lekarzem ani farmaceutą.
     </footer>
   </div>
 
-  <!-- ==================== MODAL: WERSJA PREMIUM (PRO) ==================== -->
-  <div id="pro-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="obsidian-card max-w-md w-full rounded-3xl p-6 sm:p-7 space-y-5 relative" style="background: var(--surface-solid);">
+  <!-- ==================== MODAL: WERSJA PREMIUM ==================== -->
+  <div id="premium-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="obsidian-modal-surface rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 relative">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider obsidian-tag mb-2">ZnajdźLekarza Pro</span>
-          <h2 class="text-xl font-bold tracking-tight">Nielimitowane wyszukiwanie</h2>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium obsidian-tag mb-2">Dostęp bez limitów</span>
+          <h3 class="text-xl font-bold tracking-tight">ZnajdźLekarza Premium</h3>
         </div>
-        <button type="button" onclick="closeProModal()" class="obsidian-action w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer" title="Zamknij">✕</button>
-      </div>
-
-      <p id="pro-modal-reason" class="text-sm text-muted leading-relaxed">
-        Wykorzystałeś bezpłatny dzienny limit 5 wyszukiwań. Przejdź na wersję Pro, aby sprawdzać objawy, terminy i interakcje leków bez ograniczeń.
-      </p>
-
-      <div class="obsidian-field rounded-2xl p-4 space-y-2.5 text-xs text-secondary">
-        <div class="flex items-center gap-2.5">
-          <span class="w-4 h-4 rounded-full obsidian-tag flex items-center justify-center text-[10px]">✓</span>
-          <span>Brak dziennego limitu wyszukiwań i analiz</span>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <span class="w-4 h-4 rounded-full obsidian-tag flex items-center justify-center text-[10px]">✓</span>
-          <span>Nielimitowane sprawdzanie interakcji leków</span>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <span class="w-4 h-4 rounded-full obsidian-tag flex items-center justify-center text-[10px]">✓</span>
-          <span>Priorytetowa szybkość odpowiedzi</span>
-        </div>
-      </div>
-
-      <div class="space-y-2.5">
         <button
           type="button"
-          onclick="activateProPlan()"
-          class="obsidian-cta w-full py-3.5 px-5 rounded-2xl text-sm font-semibold cursor-pointer"
+          onclick="closePremiumModal()"
+          aria-label="Zamknij"
+          class="obsidian-action w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer"
         >
-          Odblokuj ZnajdźLekarza Pro • 9,99 zł / mies.
+          ✕
         </button>
-        <p class="text-center text-[11px] text-subtle">Subskrypcja miesięczna • Możesz anulować w każdej chwili</p>
+      </div>
+
+      <p id="premium-modal-desc" class="text-sm text-muted leading-relaxed">
+        Darmowy plan obejmuje 5 analiz dziennie na jedno połączenie. Wersja Premium znosi limity zapytań dla wywiadu objawów, zamienników leków oraz sprawdzania interakcji.
+      </p>
+
+      <!-- Lista korzyści -->
+      <div class="rounded-2xl p-4 obsidian-tag space-y-2 text-xs text-secondary">
+        <div class="flex items-center gap-2">
+          <span>✓</span>
+          <span>Nielimitowane analizy objawów i kolejki NFZ</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span>✓</span>
+          <span>Nielimitowane sprawdzanie zamienników i interakcji leków</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span>✓</span>
+          <span>Wsparcie rozwoju projektu</span>
+        </div>
+      </div>
+
+      <!-- Stan nieaktywny: formularz wpisania kodu -->
+      <div id="premium-unlock-form" class="space-y-3">
+        <div class="obsidian-field rounded-2xl px-4 py-2.5">
+          <label for="input-premium-code" class="block text-[11px] text-muted mb-0.5">Masz kod dostępu Premium?</label>
+          <input
+            id="input-premium-code"
+            type="text"
+            placeholder="Wpisz kod..."
+            onkeydown="if(event.key==='Enter') activatePremiumCode()"
+            class="obsidian-raw-input text-sm font-medium uppercase tracking-wider"
+          />
+        </div>
+        <p id="premium-error" class="hidden text-xs text-rose-400"></p>
+        <button
+          type="button"
+          id="btn-activate-premium"
+          onclick="activatePremiumCode()"
+          class="obsidian-cta w-full py-3 px-5 rounded-2xl text-sm font-semibold cursor-pointer"
+        >
+          Aktywuj kodem
+        </button>
+      </div>
+
+      <!-- Stan aktywny -->
+      <div id="premium-active-box" class="hidden space-y-3">
+        <div class="rounded-2xl p-3.5 status-emerald text-xs font-medium text-center">
+          Wersja Premium jest aktywna na tym urządzeniu.
+        </div>
+        <button
+          type="button"
+          onclick="deactivatePremium()"
+          class="obsidian-action w-full py-2.5 px-4 rounded-xl text-xs font-medium text-muted cursor-pointer"
+        >
+          Wyloguj z kodu Premium
+        </button>
       </div>
     </div>
   </div>
@@ -832,48 +846,12 @@
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full obsidian-cta text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
+    const FREE_DAILY_LIMIT = 5;
     let userCoords = null;
     let childrenMode = false;
     let currentItems = [];
     let currentDrugObj = null;
     let activeFilters = { exactDate: false, carPark: false, elevator: false, ramp: false, toilet: false };
-
-    function isProActive() {
-      return localStorage.getItem('zl_pro_active') === '1';
-    }
-
-    function updateProUi() {
-      const active = isProActive();
-      document.getElementById('pro-header-badge').classList.toggle('hidden', !active);
-      document.getElementById('free-quota-hint').classList.toggle('hidden', active);
-      const btnM = document.getElementById('btn-pro-mobile');
-      const btnD = document.getElementById('btn-pro-desktop');
-      if (btnM) btnM.textContent = active ? 'Pro ✓' : 'Pro';
-      if (btnD) btnD.textContent = active ? 'Plan Pro ✓' : 'Wersja Pro';
-    }
-
-    function openProModal(customMsg) {
-      if (customMsg) {
-        document.getElementById('pro-modal-reason').textContent = customMsg;
-      } else {
-        document.getElementById('pro-modal-reason').textContent = isProActive()
-          ? 'Masz aktywny plan ZnajdźLekarza Pro — korzystasz z aplikacji bez dziennych limitów.'
-          : 'Wersja bezpłatna obejmuje 5 zapytań dziennie. Odblokuj wersję Pro, aby sprawdzać objawy, terminy i interakcje leków bez limitu.';
-      }
-      document.getElementById('pro-modal').classList.remove('hidden');
-    }
-
-    function closeProModal() {
-      document.getElementById('pro-modal').classList.add('hidden');
-    }
-
-    // Docelowo tutaj podpinasz Google Play Billing (Digital Goods API w TWA) lub Stripe Checkout
-    function activateProPlan() {
-      localStorage.setItem('zl_pro_active', '1');
-      updateProUi();
-      closeProModal();
-      showToast('Aktywowano ZnajdźLekarza Pro');
-    }
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -893,21 +871,109 @@
       toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
     }
 
-    // ---- Offline status ----
-    function updateOnlineStatus() {
-      document.getElementById('offline-banner').classList.toggle('hidden', navigator.onLine);
+    // ---- Quota & Premium Management ----
+    function getPremiumCode() {
+      return (localStorage.getItem('zl_premium_code') || '').trim();
     }
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-    updateOnlineStatus();
 
-    // ---- Quick Maps shortcuts (NiŚOZ / Apteka 24h) ----
-    function openNearbyMap(queryLabel) {
-      const city = document.getElementById('input-locality').value.trim();
-      const q = userCoords
-        ? `${queryLabel} w pobliżu`
-        : `${queryLabel} ${city || 'Polska'}`;
-      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`, '_blank', 'noopener');
+    function getLocalQuota() {
+      const today = new Date().toISOString().slice(0, 10);
+      try {
+        const data = JSON.parse(localStorage.getItem('zl_daily_quota') || '{}');
+        if (data.date === today && typeof data.remaining === 'number') {
+          return data;
+        }
+      } catch (_) {}
+      return { date: today, remaining: FREE_DAILY_LIMIT };
+    }
+
+    function setLocalRemaining(rem) {
+      const today = new Date().toISOString().slice(0, 10);
+      const val = Math.max(0, Math.min(FREE_DAILY_LIMIT, rem));
+      localStorage.setItem('zl_daily_quota', JSON.stringify({ date: today, remaining: val }));
+      updatePlanUI();
+    }
+
+    function updatePlanUI() {
+      const isPrem = Boolean(getPremiumCode());
+      const quota = getLocalQuota();
+      document.querySelectorAll('.plan-badge-text').forEach((el, idx) => {
+        if (isPrem) {
+          el.textContent = 'Premium';
+        } else {
+          el.textContent = idx === 0 ? `${quota.remaining}/${FREE_DAILY_LIMIT}` : `Darmowe: ${quota.remaining}/${FREE_DAILY_LIMIT}`;
+        }
+      });
+
+      const unlockForm = document.getElementById('premium-unlock-form');
+      const activeBox = document.getElementById('premium-active-box');
+      if (unlockForm && activeBox) {
+        unlockForm.classList.toggle('hidden', isPrem);
+        activeBox.classList.toggle('hidden', !isPrem);
+      }
+    }
+    updatePlanUI();
+
+    function openPremiumModal(customDesc) {
+      const desc = document.getElementById('premium-modal-desc');
+      if (customDesc) {
+        desc.textContent = customDesc;
+      } else {
+        desc.textContent = `Darmowy plan obejmuje ${FREE_DAILY_LIMIT} analiz dziennie na jedno połączenie. Wersja Premium znosi limity zapytań dla wywiadu objawów, zamienników leków oraz sprawdzania interakcji.`;
+      }
+      document.getElementById('premium-error').classList.add('hidden');
+      updatePlanUI();
+      document.getElementById('premium-modal').classList.remove('hidden');
+    }
+
+    function closePremiumModal() {
+      document.getElementById('premium-modal').classList.add('hidden');
+    }
+
+    async function activatePremiumCode() {
+      const input = document.getElementById('input-premium-code');
+      const errEl = document.getElementById('premium-error');
+      const btn = document.getElementById('btn-activate-premium');
+      const code = input.value.trim();
+
+      errEl.classList.add('hidden');
+      if (!code) {
+        errEl.textContent = 'Wpisz kod dostępu.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sprawdzam...';
+
+      try {
+        const res = await fetch('/api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verify_premium', premiumCode: code })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.valid) {
+          throw new Error(data.error || 'Nieprawidłowy kod dostępu.');
+        }
+        localStorage.setItem('zl_premium_code', code.toUpperCase());
+        input.value = '';
+        updatePlanUI();
+        closePremiumModal();
+        showToast('Aktywowano Wersję Premium');
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Aktywuj kodem';
+      }
+    }
+
+    function deactivatePremium() {
+      localStorage.removeItem('zl_premium_code');
+      updatePlanUI();
+      showToast('Wyłączono tryb Premium');
     }
 
     // ---- Partial JSON extractor ----
@@ -958,30 +1024,35 @@
       return { found: true, value: match[1] === 'true' };
     }
 
-    // ---- SSE Client ----
+    // ---- SSE Client with IP Limit & Premium Handling ----
     async function streamAi(action, query, onProgress) {
+      const premiumCode = getPremiumCode();
+
+      // Lokalna blokada wstępna po wyczerpaniu dziennego limitu
+      if (!premiumCode && getLocalQuota().remaining <= 0) {
+        openPremiumModal(`Wykorzystałeś dzienny limit ${FREE_DAILY_LIMIT} darmowych analiz. Aktywuj Wersję Premium lub wróć jutro.`);
+        const err = new Error(`Osiągnięto dzienny limit ${FREE_DAILY_LIMIT} darmowych zapytań.`);
+        err.isRateLimit = true;
+        throw err;
+      }
+
       const res = await fetch('/api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, query, proUnlocked: isProActive() })
+        body: JSON.stringify({ action, query, premiumCode })
       });
 
       const contentType = res.headers.get('content-type') || '';
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        if (res.status === 429 && errData.code === 'LIMIT_REACHED') {
-          openProModal(errData.error);
+        if (res.status === 429 || errData.code === 'RATE_LIMIT_EXCEEDED') {
+          setLocalRemaining(0);
+          openPremiumModal(errData.error);
+          const err = new Error(errData.error || 'Osiągnięto dzienny limit darmowych zapytań.');
+          err.isRateLimit = true;
+          throw err;
         }
         throw new Error(errData.error || 'Błąd połączenia z serwerem');
-      }
-
-      const rem = res.headers.get('X-Remaining-Free');
-      if (rem !== null && !isProActive()) {
-        const left = parseInt(rem, 10);
-        if (!Number.isNaN(left)) {
-          document.getElementById('free-quota-hint').innerHTML =
-            `Pozostało dziś ${left} z 5 darmowych wyszukiwań • <button type="button" onclick="openProModal()" class="underline hover:text-[var(--text-main)] cursor-pointer">Odblokuj bez limitu</button>`;
-        }
       }
 
       if (!contentType.includes('text/event-stream') || !res.body) {
@@ -994,6 +1065,7 @@
       const decoder = new TextDecoder('utf-8');
       let sseBuffer = '';
       let fullText = '';
+      let receivedServerMeta = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -1012,11 +1084,19 @@
           let evt;
           try { evt = JSON.parse(payload); } catch (_) { continue; }
           if (evt.error) throw new Error(evt.error);
+          if (evt.meta && typeof evt.meta.remaining === 'number') {
+            receivedServerMeta = true;
+            setLocalRemaining(evt.meta.remaining);
+          }
           if (evt.chunk) {
             fullText += evt.chunk;
             onProgress(fullText);
           }
         }
+      }
+
+      if (!premiumCode && !receivedServerMeta) {
+        setLocalRemaining(getLocalQuota().remaining - 1);
       }
 
       const cleaned = fullText.replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -1031,7 +1111,7 @@
       document.querySelectorAll('.icon-sun').forEach((el) => el.classList.toggle('hidden', !isLight));
       document.querySelectorAll('.icon-moon').forEach((el) => el.classList.toggle('hidden', isLight));
       const meta = document.getElementById('meta-theme-color');
-      if (meta) meta.setAttribute('content', isLight ? '#f4f5f7' : '#030304');
+      if (meta) meta.setAttribute('content', isLight ? '#f4f5f7' : '#000000');
     }
 
     function toggleTheme() {
@@ -1048,7 +1128,6 @@
       updateThemeIcons();
     }
     updateThemeIcons();
-    updateProUi();
 
     // ---- Navigation ----
     function switchTab(tab) {
@@ -1161,7 +1240,7 @@
       return raw.replace(/w NFZ/gi, '').replace(/\s+—\s+/, ' • ').trim();
     }
 
-    // ---- Saved & Patient Card ----
+    // ---- Saved (LocalStorage) ----
     function getSavedClinics() {
       try { return JSON.parse(localStorage.getItem('saved_clinics') || '[]'); } catch { return []; }
     }
@@ -1175,25 +1254,6 @@
       badge.classList.toggle('hidden', total === 0);
     }
     updateSavedBadge();
-
-    function loadPatientCard() {
-      try {
-        const card = JSON.parse(localStorage.getItem('zl_patient_card') || '{}');
-        document.getElementById('card-blood').value = card.blood || '';
-        document.getElementById('card-allergies').value = card.allergies || '';
-        document.getElementById('card-meds').value = card.meds || '';
-      } catch (_) {}
-    }
-
-    function savePatientCard() {
-      const card = {
-        blood: document.getElementById('card-blood').value.trim(),
-        allergies: document.getElementById('card-allergies').value.trim(),
-        meds: document.getElementById('card-meds').value.trim()
-      };
-      localStorage.setItem('zl_patient_card', JSON.stringify(card));
-      showToast('Zapisano kartę pacjenta');
-    }
 
     function isClinicSaved(id) {
       return getSavedClinics().some((c) => c.id === id);
@@ -1432,4 +1492,481 @@
 
       if (filtered.length === 0) {
         grid.innerHTML = `
-          <div class="md:col-span-2 obsidian-card rounded-2xl p-6 text-center text-
+          <div class="md:col-span-2 obsidian-card rounded-2xl p-6 text-center text-sm text-muted">
+            Brak placówek spełniających zaznaczone filtry.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((item, idx) => {
+        const isFastest = sortMode === 'fastest' && idx === 0 && getWaitScore(item) < 999999;
+        const card = document.createElement('article');
+        card.className = 'obsidian-card obsidian-card-hover rounded-2xl p-5 flex flex-col justify-between gap-3';
+        card.innerHTML = createClinicCardHtml(item, isFastest);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSavedSection() {
+      const clinics = getSavedClinics();
+      const drugs = getSavedDrugs();
+
+      const cGrid = document.getElementById('saved-clinics-grid');
+      cGrid.innerHTML = '';
+      if (clinics.length === 0) {
+        cGrid.innerHTML = '<div class="md:col-span-2 obsidian-card rounded-2xl p-6 text-center text-sm text-muted">Nie masz jeszcze zapisanych placówek.</div>';
+      } else {
+        clinics.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'obsidian-card obsidian-card-hover rounded-2xl p-5 flex flex-col justify-between gap-3';
+          card.innerHTML = createClinicCardHtml(item, false);
+          cGrid.appendChild(card);
+        });
+      }
+
+      const dList = document.getElementById('saved-drugs-list');
+      dList.innerHTML = '';
+      if (drugs.length === 0) {
+        dList.innerHTML = '<div class="w-full obsidian-card rounded-2xl p-6 text-center text-sm text-muted">Nie masz jeszcze zapisanych leków.</div>';
+      } else {
+        drugs.forEach((d) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'obsidian-card rounded-2xl px-4 py-3 flex items-center gap-3';
+          wrap.innerHTML = `
+            <button type="button" onclick="openSavedDrug('${escapeHtml(d.name)}')" class="text-left cursor-pointer">
+              <span class="text-sm font-semibold block">${escapeHtml(d.name)}</span>
+              <span class="text-xs text-muted">${escapeHtml(d.activeSubstance || '')}</span>
+            </button>
+            <button type="button" onclick="removeSavedDrug('${escapeHtml(d.name)}')" class="obsidian-action w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" title="Usuń">✕</button>
+          `;
+          dList.appendChild(wrap);
+        });
+      }
+    }
+
+    function openSavedDrug(name) {
+      switchTab('drugs');
+      switchDrugMode('info');
+      searchDrug(name);
+    }
+
+    function removeSavedDrug(name) {
+      const list = getSavedDrugs().filter((d) => d.name.toLowerCase() !== name.toLowerCase());
+      localStorage.setItem('saved_drugs', JSON.stringify(list));
+      updateSavedBadge();
+      renderSavedSection();
+    }
+
+    // ---- Load Clinics ----
+    async function loadClinics(nfzKeyword, locality, radiusKm) {
+      const clinicsSkeleton = document.getElementById('clinics-skeleton');
+      const resultsWrap = document.getElementById('results-wrapper');
+      clinicsSkeleton.classList.remove('hidden');
+
+      const nfzParams = new URLSearchParams({
+        benefit: (nfzKeyword || 'KARDIOLOG').toUpperCase(),
+        locality,
+        caseType: '1',
+        children: childrenMode ? 'true' : 'false'
+      });
+
+      const nfzRes = await fetch(`/api/nfz?${nfzParams.toString()}`);
+      const nfzData = await nfzRes.json();
+      if (!nfzRes.ok) throw new Error(nfzData.error || 'Błąd pobierania terminów');
+
+      let items = Array.isArray(nfzData.items) ? nfzData.items : [];
+      if (userCoords) {
+        items.forEach((item) => {
+          item._distanceKm = calcDistanceKm(userCoords.lat, userCoords.lon, item.latitude, item.longitude);
+        });
+        if (radiusKm > 0) {
+          const within = items.filter((i) => i._distanceKm === null || i._distanceKm <= radiusKm);
+          if (within.length > 0) items = within;
+        }
+      }
+
+      currentItems = items;
+      Object.keys(activeFilters).forEach((k) => {
+        activeFilters[k] = false;
+        document.getElementById(`chip-${k}`).classList.remove('active');
+      });
+      document.getElementById('select-sort').value = 'fastest';
+
+      clinicsSkeleton.classList.add('hidden');
+      renderFilteredResults();
+      resultsWrap.classList.remove('hidden');
+    }
+
+    // ---- Main Doctor Search ----
+    async function searchDoctors() {
+      const locality = document.getElementById('input-locality').value.trim();
+      const symptoms = document.getElementById('input-symptoms').value.trim();
+      const radiusKm = parseInt(document.getElementById('select-radius').value, 10) || 0;
+
+      const btn = document.getElementById('btn-search-doctors');
+      const divider = document.getElementById('results-divider');
+      const errBox = document.getElementById('doctors-error');
+      const triageSkeleton = document.getElementById('triage-skeleton');
+      const clinicsSkeleton = document.getElementById('clinics-skeleton');
+      const emergBanner = document.getElementById('emergency-banner');
+      const emergSummary = document.getElementById('emergency-summary');
+      const triageCard = document.getElementById('triage-card');
+      const specEl = document.getElementById('triage-specialist-name');
+      const refBadge = document.getElementById('triage-referral-badge');
+      const sumEl = document.getElementById('triage-summary');
+      const tipBox = document.getElementById('triage-tip-box');
+      const tipEl = document.getElementById('triage-tip');
+      const resultsWrap = document.getElementById('results-wrapper');
+
+      errBox.classList.add('hidden');
+      emergBanner.classList.add('hidden');
+      triageCard.classList.add('hidden');
+      resultsWrap.classList.add('hidden');
+      clinicsSkeleton.classList.add('hidden');
+      refBadge.classList.add('hidden');
+      tipBox.classList.add('hidden');
+      specEl.textContent = '';
+      sumEl.textContent = '';
+      tipEl.textContent = '';
+      emergSummary.textContent = '';
+
+      if (!symptoms) {
+        errBox.textContent = 'Wpisz objawy lub nazwę specjalizacji.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      divider.classList.remove('hidden');
+      triageSkeleton.classList.remove('hidden');
+
+      let clinicsPromise = null;
+
+      try {
+        const aiData = await streamAi('triage', symptoms, (partial) => {
+          const emerg = extractPartialBool(partial, 'isEmergency');
+          const kw = extractPartialString(partial, 'nfzKeyword');
+          const ref = extractPartialBool(partial, 'referralRequired');
+          const spec = extractPartialString(partial, 'specialistName');
+          const sum = extractPartialString(partial, 'summary');
+          const tip = extractPartialString(partial, 'preparationTip');
+
+          if (emerg.found && emerg.value === true) {
+            triageSkeleton.classList.add('hidden');
+            triageCard.classList.add('hidden');
+            emergBanner.classList.remove('hidden');
+            if (sum.found) {
+              emergSummary.textContent = sum.value;
+              emergSummary.classList.toggle('streaming', !sum.complete);
+            }
+            return;
+          }
+
+          if (!clinicsPromise && emerg.found && emerg.value === false && kw.found && kw.complete && kw.value) {
+            clinicsPromise = loadClinics(kw.value, locality, radiusKm).catch((e) => {
+              clinicsSkeleton.classList.add('hidden');
+              errBox.textContent = e.message;
+              errBox.classList.remove('hidden');
+            });
+          }
+
+          if (spec.found || sum.found || ref.found) {
+            triageSkeleton.classList.add('hidden');
+            triageCard.classList.remove('hidden');
+          }
+
+          if (ref.found) {
+            refBadge.classList.remove('hidden');
+            if (ref.value) {
+              refBadge.textContent = 'Wymagane skierowanie';
+              refBadge.className = 'px-3 py-1 rounded-full text-xs font-medium status-amber';
+            } else {
+              refBadge.textContent = 'Bez skierowania';
+              refBadge.className = 'px-3 py-1 rounded-full text-xs font-medium status-emerald';
+            }
+          }
+
+          if (spec.found) {
+            specEl.textContent = spec.value;
+            specEl.classList.toggle('streaming', !spec.complete);
+          }
+
+          if (sum.found) {
+            sumEl.textContent = sum.value;
+            sumEl.classList.toggle('streaming', !sum.complete);
+          }
+
+          if (tip.found) {
+            tipBox.classList.remove('hidden');
+            tipEl.textContent = tip.value;
+            tipEl.classList.toggle('streaming', !tip.complete);
+          }
+        });
+
+        [specEl, sumEl, tipEl, emergSummary].forEach((el) => el.classList.remove('streaming'));
+        triageSkeleton.classList.add('hidden');
+
+        if (aiData.isEmergency) {
+          emergSummary.textContent = aiData.summary || '';
+          emergBanner.classList.remove('hidden');
+          triageCard.classList.add('hidden');
+          return;
+        }
+
+        specEl.textContent = aiData.specialistName || 'Poradnia specjalistyczna';
+        sumEl.textContent = aiData.summary || '';
+        if (aiData.preparationTip) {
+          tipBox.classList.remove('hidden');
+          tipEl.textContent = aiData.preparationTip;
+        }
+        refBadge.classList.remove('hidden');
+        if (aiData.referralRequired !== false) {
+          refBadge.textContent = 'Wymagane skierowanie';
+          refBadge.className = 'px-3 py-1 rounded-full text-xs font-medium status-amber';
+        } else {
+          refBadge.textContent = 'Bez skierowania';
+          refBadge.className = 'px-3 py-1 rounded-full text-xs font-medium status-emerald';
+        }
+        triageCard.classList.remove('hidden');
+
+        if (!clinicsPromise) {
+          clinicsPromise = loadClinics(aiData.nfzKeyword || 'KARDIOLOG', locality, radiusKm);
+        }
+        await clinicsPromise;
+      } catch (err) {
+        triageSkeleton.classList.add('hidden');
+        clinicsSkeleton.classList.add('hidden');
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---- Drug Search ----
+    async function searchDrug(overrideName) {
+      const input = document.getElementById('input-drug');
+      if (overrideName) input.value = overrideName;
+      const query = input.value.trim();
+
+      const btn = document.getElementById('btn-search-drug');
+      const errBox = document.getElementById('drug-error');
+      const card = document.getElementById('drug-result-card');
+      const nameEl = document.getElementById('drug-name');
+      const substEl = document.getElementById('drug-substance');
+      const rxBadge = document.getElementById('drug-rx-badge');
+      const reimbBox = document.getElementById('drug-reimb-box');
+      const reimbEl = document.getElementById('drug-reimbursement');
+      const usageSec = document.getElementById('drug-usage-section');
+      const usageEl = document.getElementById('drug-usage');
+      const warnBox = document.getElementById('drug-warnings-box');
+      const warnEl = document.getElementById('drug-warnings');
+      const subsSec = document.getElementById('drug-subs-section');
+      const subsWrap = document.getElementById('drug-substitutes');
+      const saveBtn = document.getElementById('btn-save-drug');
+
+      errBox.classList.add('hidden');
+      card.classList.add('hidden');
+      rxBadge.classList.add('hidden');
+      reimbBox.classList.add('hidden');
+      usageSec.classList.add('hidden');
+      warnBox.classList.add('hidden');
+      subsSec.classList.add('hidden');
+      saveBtn.classList.add('hidden');
+      nameEl.textContent = '';
+      substEl.textContent = '';
+      reimbEl.textContent = '';
+      usageEl.textContent = '';
+      warnEl.textContent = '';
+      subsWrap.innerHTML = '';
+
+      if (!query) {
+        errBox.textContent = 'Wpisz nazwę leku.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Szukam...';
+
+      try {
+        const data = await streamAi('drugs', query, (partial) => {
+          const name = extractPartialString(partial, 'name');
+          const subst = extractPartialString(partial, 'activeSubstance');
+          const rx = extractPartialString(partial, 'prescription');
+          const reimb = extractPartialString(partial, 'reimbursement');
+          const usage = extractPartialString(partial, 'usage');
+          const warn = extractPartialString(partial, 'warnings');
+
+          if (name.found) {
+            card.classList.remove('hidden');
+            nameEl.textContent = name.value;
+            nameEl.classList.toggle('streaming', !name.complete);
+          }
+          if (subst.found) {
+            substEl.textContent = subst.value;
+            substEl.classList.toggle('streaming', !subst.complete);
+          }
+          if (rx.found) {
+            rxBadge.classList.remove('hidden');
+            rxBadge.textContent = rx.value;
+          }
+          if (reimb.found) {
+            reimbBox.classList.remove('hidden');
+            reimbEl.textContent = reimb.value;
+          }
+          if (usage.found) {
+            usageSec.classList.remove('hidden');
+            usageEl.textContent = usage.value;
+            usageEl.classList.toggle('streaming', !usage.complete);
+          }
+          if (warn.found) {
+            warnBox.classList.remove('hidden');
+            warnEl.textContent = warn.value;
+            warnEl.classList.toggle('streaming', !warn.complete);
+          }
+        });
+
+        [nameEl, substEl, usageEl, warnEl].forEach((el) => el.classList.remove('streaming'));
+
+        currentDrugObj = data;
+        nameEl.textContent = data.name || query;
+        substEl.textContent = data.activeSubstance || 'Brak danych';
+        rxBadge.textContent = data.prescription || 'Sprawdź w aptece';
+        rxBadge.classList.remove('hidden');
+        reimbEl.textContent = data.reimbursement || '100% płatny';
+        reimbBox.classList.remove('hidden');
+        usageEl.textContent = data.usage || '';
+        usageSec.classList.remove('hidden');
+        warnEl.textContent = data.warnings || '';
+        warnBox.classList.remove('hidden');
+        saveBtn.classList.remove('hidden');
+        updateDrugSaveButton();
+
+        subsWrap.innerHTML = '';
+        if (Array.isArray(data.substitutes) && data.substitutes.length > 0) {
+          data.substitutes.forEach((sub) => {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.onclick = () => searchDrug(sub);
+            pill.className = 'obsidian-action px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer';
+            pill.textContent = sub;
+            subsWrap.appendChild(pill);
+          });
+        } else {
+          subsWrap.innerHTML = '<span class="text-xs text-muted">Brak odpowiedników.</span>';
+        }
+        subsSec.classList.remove('hidden');
+        card.classList.remove('hidden');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sprawdź lek';
+      }
+    }
+
+    // ---- Interactions Checker ----
+    async function checkInteractions() {
+      const query = document.getElementById('input-interactions').value.trim();
+      const btn = document.getElementById('btn-check-interactions');
+      const errBox = document.getElementById('drug-error');
+      const card = document.getElementById('interactions-result-card');
+      const sevBadge = document.getElementById('inter-severity-badge');
+      const titleEl = document.getElementById('inter-title');
+      const sumEl = document.getElementById('inter-summary');
+      const recBox = document.getElementById('inter-rec-box');
+      const recEl = document.getElementById('inter-recommendation');
+      const listEl = document.getElementById('inter-drugs-list');
+
+      errBox.classList.add('hidden');
+      card.classList.add('hidden');
+      sevBadge.classList.add('hidden');
+      recBox.classList.add('hidden');
+      titleEl.textContent = '';
+      sumEl.textContent = '';
+      recEl.textContent = '';
+      listEl.innerHTML = '';
+
+      if (!query || query.length < 4) {
+        errBox.textContent = 'Wpisz nazwy co najmniej dwóch leków (oddzielone przecinkiem).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Analizuję...';
+
+      function applySeverityBadge(sevText) {
+        const s = (sevText || '').toLowerCase();
+        sevBadge.classList.remove('hidden');
+        if (s.includes('wysok')) {
+          sevBadge.textContent = 'Wysokie ryzyko interakcji';
+          sevBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2 status-rose';
+        } else if (s.includes('umiark')) {
+          sevBadge.textContent = 'Umiarkowane ryzyko';
+          sevBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2 status-amber';
+        } else {
+          sevBadge.textContent = 'Niskie ryzyko / brak istotnych interakcji';
+          sevBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2 status-emerald';
+        }
+      }
+
+      try {
+        const data = await streamAi('interactions', query, (partial) => {
+          const sev = extractPartialString(partial, 'severity');
+          const title = extractPartialString(partial, 'title');
+          const sum = extractPartialString(partial, 'summary');
+          const rec = extractPartialString(partial, 'recommendation');
+
+          if (sev.found && sev.complete) {
+            card.classList.remove('hidden');
+            applySeverityBadge(sev.value);
+          }
+          if (title.found) {
+            card.classList.remove('hidden');
+            titleEl.textContent = title.value;
+            titleEl.classList.toggle('streaming', !title.complete);
+          }
+          if (sum.found) {
+            sumEl.textContent = sum.value;
+            sumEl.classList.toggle('streaming', !sum.complete);
+          }
+          if (rec.found) {
+            recBox.classList.remove('hidden');
+            recEl.textContent = rec.value;
+            recEl.classList.toggle('streaming', !rec.complete);
+          }
+        });
+
+        [titleEl, sumEl, recEl].forEach((el) => el.classList.remove('streaming'));
+        applySeverityBadge(data.severity);
+        titleEl.textContent = data.title || 'Wynik analizy interakcji';
+        sumEl.textContent = data.summary || '';
+        recEl.textContent = data.recommendation || '';
+        recBox.classList.remove('hidden');
+
+        listEl.innerHTML = (data.drugsParsed || [])
+          .map((d) => `<span class="px-2.5 py-1 rounded-lg obsidian-tag text-xs font-medium">${escapeHtml(d)}</span>`)
+          .join('');
+        card.classList.remove('hidden');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sprawdź interakcje';
+      }
+    }
+
+    // ---- PWA Service Worker ----
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
