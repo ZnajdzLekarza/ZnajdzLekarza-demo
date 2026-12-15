@@ -1,66 +1,17 @@
+const DAILY_FREE_LIMIT = 5;
+const WINDOW_MS = 24 * 60 * 60 * 1000;
+
+// Pamięć podręczna limitów na IP w ramach instancji serverless
+const ipUsageStore = global.__ipUsageStore || (global.__ipUsageStore = new Map());
+
 const ALLOWED_HOSTS = [
   'znajdźlekarza.pl',
   'www.znajdźlekarza.pl',
   'xn--znajdzlekarza-9wc.pl',
   'www.xn--znajdzlekarza-9wc.pl',
-  'localhost:3000',
-  '127.0.0.1:3000'
+  'localhost',
+  '127.0.0.1'
 ];
-
-// Prosty limiter w pamięci instancji (chroni darmowy limit 1000 RPD przed nadużyciami)
-const ipUsageMap = new Map();
-const DAILY_FREE_LIMIT = 5;
-const MINUTE_BURST_LIMIT = 3;
-
-function checkIpRateLimit(ip) {
-  const now = Date.now();
-  const dayWindow = 24 * 60 * 60 * 1000;
-  const minWindow = 60 * 1000;
-
-  // Okresowe czyszczenie starych wpisów
-  if (ipUsageMap.size > 2000) {
-    for (const [key, val] of ipUsageMap.entries()) {
-      if (now - val.dayStart > dayWindow) ipUsageMap.delete(key);
-    }
-  }
-
-  let record = ipUsageMap.get(ip);
-  if (!record || now - record.dayStart > dayWindow) {
-    record = { dayStart: now, dayCount: 0, minStart: now, minCount: 0 };
-  }
-  if (now - record.minStart > minWindow) {
-    record.minStart = now;
-    record.minCount = 0;
-  }
-
-  if (record.dayCount >= DAILY_FREE_LIMIT) {
-    ipUsageMap.set(ip, record);
-    return { allowed: false, reason: 'daily', remaining: 0 };
-  }
-  if (record.minCount >= MINUTE_BURST_LIMIT) {
-    ipUsageMap.set(ip, record);
-    return { allowed: false, reason: 'burst', remaining: Math.max(0, DAILY_FREE_LIMIT - record.dayCount) };
-  }
-
-  record.dayCount += 1;
-  record.minCount += 1;
-  ipUsageMap.set(ip, record);
-  return { allowed: true, remaining: Math.max(0, DAILY_FREE_LIMIT - record.dayCount) };
-}
-
-function isOriginAllowed(req) {
-  const origin = req.headers.origin || req.headers.referer || '';
-  if (!origin) return false;
-  try {
-    const url = new URL(origin);
-    const host = url.host.toLowerCase();
-    if (ALLOWED_HOSTS.includes(host)) return true;
-    if (host.endsWith('.vercel.app')) return true;
-    return false;
-  } catch (_) {
-    return false;
-  }
-}
 
 const FALLBACK_TRIAGE_RULES = [
   { re: /klatc|zawał|dusznoś|udar|paraliż|nieprzytomn|krwotok/i, emerg: true, spec: 'Szpitalny Oddział Ratunkowy (SOR)', kw: 'CHIRURG', ref: false, sum: 'Objawy mogą wymagać pilnej pomocy medycznej. Nie czekaj na wizytę w poradni — skontaktuj się z numerem alarmowym 112.' },
@@ -77,6 +28,64 @@ const FALLBACK_TRIAGE_RULES = [
   { re: /pęcherz|nerk|mocz|prostat|urolog/i, emerg: false, spec: 'Poradnia Urologiczna', kw: 'UROLOG', ref: true, sum: 'Objawy ze strony układu moczowego wymagają diagnostyki urologicznej.' },
   { re: /tarczyc|hormon|cukrzyc|endokrynolog/i, emerg: false, spec: 'Poradnia Endokrynologiczna', kw: 'ENDOKRYNOLOG', ref: true, sum: 'Zaburzenia hormonalne oraz choroby tarczycy wymagają opieki endokrynologa.' }
 ];
+
+function isAllowedOrigin(req) {
+  const rawSource = req.headers.origin || req.headers.referer || '';
+  if (!rawSource) return false;
+  try {
+    const host = new URL(rawSource).hostname.toLowerCase();
+    return ALLOWED_HOSTS.includes(host) || host.endsWith('.vercel.app');
+  } catch (_) {
+    return false;
+  }
+}
+
+function getClientIp(req) {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.length > 0) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown';
+}
+
+function isValidPremiumCode(code) {
+  if (!code || typeof code !== 'string') return false;
+  const normalized = code.trim().toUpperCase();
+  if (!normalized) return false;
+  const configured = (process.env.PREMIUM_CODES || 'PRO2026')
+    .split(',')
+    .map((c) => c.trim().toUpperCase())
+    .filter(Boolean);
+  return configured.includes(normalized);
+}
+
+function checkAndIncrementIpLimit(ip) {
+  const now = Date.now();
+  // Okazjonalne czyszczenie wygasłych wpisów
+  if (ipUsageStore.size > 2000) {
+    for (const [k, v] of ipUsageStore.entries()) {
+      if (now > v.resetAt) ipUsageStore.delete(k);
+    }
+  }
+
+  let entry = ipUsageStore.get(ip);
+  if (!entry || now > entry.resetAt) {
+    entry = { count: 0, resetAt: now + WINDOW_MS };
+  }
+
+  if (entry.count >= DAILY_FREE_LIMIT) {
+    ipUsageStore.set(ip, entry);
+    return { allowed: false, remaining: 0, resetAt: entry.resetAt };
+  }
+
+  entry.count += 1;
+  ipUsageStore.set(ip, entry);
+  return {
+    allowed: true,
+    remaining: Math.max(0, DAILY_FREE_LIMIT - entry.count),
+    resetAt: entry.resetAt
+  };
+}
 
 function buildLocalFallbackTriage(query) {
   for (const rule of FALLBACK_TRIAGE_RULES) {
@@ -101,12 +110,15 @@ function buildLocalFallbackTriage(query) {
   };
 }
 
-function sendAsSse(res, obj) {
+function sendAsSse(res, obj, meta = {}) {
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
   if (typeof res.flushHeaders === 'function') res.flushHeaders();
+  if (meta && Object.keys(meta).length > 0) {
+    res.write(`data: ${JSON.stringify({ meta })}\n\n`);
+  }
   res.write(`data: ${JSON.stringify({ chunk: JSON.stringify(obj) })}\n\n`);
   res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
   return res.end();
@@ -117,8 +129,8 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Dozwolona tylko metoda POST' });
   }
 
-  // 1. Ochrona przed zapytaniami z zewnątrz (spoza Twojej aplikacji)
-  if (!isOriginAllowed(req)) {
+  // 1. Ochrona przed nieautoryzowanymi wywołaniami z obcych stron / skryptów
+  if (!isAllowedOrigin(req)) {
     return res.status(403).json({ error: 'Nieautoryzowane źródło żądania.' });
   }
 
@@ -129,35 +141,36 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const { action, query, proUnlocked } = body || {};
+    const { action, query, premiumCode } = body || {};
+
+    // Akcja weryfikacji samego kodu Premium bez zużywania limitu
+    if (action === 'verify_premium') {
+      if (isValidPremiumCode(premiumCode)) {
+        return res.status(200).json({ valid: true });
+      }
+      return res.status(401).json({ valid: false, error: 'Nieprawidłowy kod dostępu Premium.' });
+    }
 
     if (!query || query.trim().length < 2) {
       return res.status(400).json({ error: 'Wpisz treść zapytania.' });
     }
-    if (query.trim().length > 400) {
-      return res.status(400).json({ error: 'Zapytanie jest zbyt długie (maks. 400 znaków).' });
-    }
 
-    // 2. Limit darmowych zapytań na IP (jeśli użytkownik nie ma aktywnego trybu Pro)
-    const forwarded = req.headers['x-forwarded-for'] || '';
-    const clientIp = (typeof forwarded === 'string' ? forwarded.split(',')[0] : '').trim() || req.socket?.remoteAddress || 'unknown';
+    const isPremium = isValidPremiumCode(premiumCode);
+    let quotaMeta = { isPremium, remaining: null, limit: DAILY_FREE_LIMIT };
 
-    if (!proUnlocked) {
-      const rate = checkIpRateLimit(clientIp);
-      if (!rate.allowed) {
-        if (rate.reason === 'burst') {
-          return res.status(429).json({
-            code: 'RATE_BURST',
-            error: 'Zbyt wiele zapytań w krótkim czasie. Odczekaj chwilę i spróbuj ponownie.'
-          });
-        }
+    // 2. Sprawdzenie limitu IP dla użytkowników darmowych
+    if (!isPremium) {
+      const clientIp = getClientIp(req);
+      const quota = checkAndIncrementIpLimit(clientIp);
+      if (!quota.allowed) {
         return res.status(429).json({
-          code: 'LIMIT_REACHED',
+          code: 'RATE_LIMIT_EXCEEDED',
           limit: DAILY_FREE_LIMIT,
-          error: `Wykorzystano darmowy dzienny limit (${DAILY_FREE_LIMIT} zapytań). Odblokuj wersję Pro, aby korzystać bez limitu.`
+          resetAt: quota.resetAt,
+          error: `Wykorzystałeś dzienny limit ${DAILY_FREE_LIMIT} darmowych analiz. Aktywuj Wersję Premium, aby korzystać bez ograniczeń.`
         });
       }
-      res.setHeader('X-Remaining-Free', String(rate.remaining));
+      quotaMeta.remaining = quota.remaining;
     }
 
     let prompt = '';
@@ -249,6 +262,9 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność 
         res.setHeader('X-Accel-Buffering', 'no');
         if (typeof res.flushHeaders === 'function') res.flushHeaders();
 
+        // Informacja o pozostałym limicie dla front-endu
+        res.write(`data: ${JSON.stringify({ meta: quotaMeta })}\n\n`);
+
         const reader = geminiRes.body.getReader();
         const decoder = new TextDecoder('utf-8');
         let sseBuffer = '';
@@ -303,7 +319,7 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność 
     console.error('All AI attempts failed:', lastError);
 
     if (action === 'triage') {
-      return sendAsSse(res, buildLocalFallbackTriage(query.trim()));
+      return sendAsSse(res, buildLocalFallbackTriage(query.trim()), quotaMeta);
     }
 
     return res.status(502).json({ error: 'Usługa jest chwilowo przeciążona. Spróbuj ponownie za kilka sekund.' });
