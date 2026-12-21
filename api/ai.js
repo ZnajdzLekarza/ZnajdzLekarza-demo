@@ -1,3 +1,5 @@
+const crypto = require('crypto');
+
 const DAILY_FREE_LIMIT = 3;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -33,7 +35,6 @@ function isAllowedOrigin(req) {
   const rawSource = req.headers.origin || req.headers.referer || '';
   const hostHeader = (req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
 
-  // Jeśli przeglądarka (np. w PWA) nie wysłała nagłówka Origin/Referer, pozwalamy na żądanie do własnego hosta
   if (!rawSource) {
     return (
       ALLOWED_HOSTS.some((h) => hostHeader.includes(h)) ||
@@ -62,8 +63,39 @@ function getClientIp(req) {
   return req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown';
 }
 
+function isValidSignedCode(code) {
+  const secret = (process.env.PREMIUM_SECRET || '').trim();
+  if (!secret || !code) return false;
+
+  const parts = code.trim().toUpperCase().split('-');
+  if (parts.length !== 3 || parts[0] !== 'PRO') return false;
+
+  const expStr = parts[1]; // format RRRRMMDD
+  const givenSig = parts[2];
+  if (!/^\d{8}$/.test(expStr)) return false;
+
+  const expDate = new Date(
+    Number(expStr.slice(0, 4)),
+    Number(expStr.slice(4, 6)) - 1,
+    Number(expStr.slice(6, 8)),
+    23, 59, 59
+  );
+  if (Date.now() > expDate.getTime()) return false;
+
+  const expectedSig = crypto
+    .createHmac('sha256', secret)
+    .update(`${parts[0]}-${expStr}`)
+    .digest('hex')
+    .slice(0, 8)
+    .toUpperCase();
+
+  return givenSig === expectedSig;
+}
+
 function isValidPremiumCode(code) {
   if (!code || typeof code !== 'string') return false;
+  if (isValidSignedCode(code)) return true;
+
   const normalized = code.trim().toUpperCase();
   if (!normalized) return false;
   const configured = (process.env.PREMIUM_CODES || 'PRO2026')
@@ -75,7 +107,6 @@ function isValidPremiumCode(code) {
 
 function checkAndIncrementIpLimit(ip) {
   const now = Date.now();
-  // Okazjonalne czyszczenie wygasłych wpisów
   if (ipUsageStore.size > 2000) {
     for (const [k, v] of ipUsageStore.entries()) {
       if (now > v.resetAt) ipUsageStore.delete(k);
@@ -143,7 +174,6 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Dozwolona tylko metoda POST' });
   }
 
-  // 1. Ochrona przed nieautoryzowanymi wywołaniami z obcych stron / skryptów
   if (!isAllowedOrigin(req)) {
     return res.status(403).json({ error: 'Nieautoryzowane źródło żądania.' });
   }
@@ -157,12 +187,11 @@ module.exports = async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
     const { action, query, premiumCode } = body || {};
 
-    // Akcja weryfikacji samego kodu Premium bez zużywania limitu
     if (action === 'verify_premium') {
       if (isValidPremiumCode(premiumCode)) {
         return res.status(200).json({ valid: true });
       }
-      return res.status(401).json({ valid: false, error: 'Nieprawidłowy kod dostępu Premium.' });
+      return res.status(401).json({ valid: false, error: 'Nieprawidłowy lub wygasły kod dostępu PRO.' });
     }
 
     if (!query || query.trim().length < 2) {
@@ -172,7 +201,6 @@ module.exports = async function handler(req, res) {
     const isPremium = isValidPremiumCode(premiumCode);
     let quotaMeta = { isPremium, remaining: null, limit: DAILY_FREE_LIMIT };
 
-    // 2. Sprawdzenie limitu IP dla użytkowników darmowych
     if (!isPremium) {
       const clientIp = getClientIp(req);
       const quota = checkAndIncrementIpLimit(clientIp);
@@ -181,7 +209,7 @@ module.exports = async function handler(req, res) {
           code: 'RATE_LIMIT_EXCEEDED',
           limit: DAILY_FREE_LIMIT,
           resetAt: quota.resetAt,
-          error: `Wykorzystałeś dzienny limit ${DAILY_FREE_LIMIT} darmowych analiz. Aktywuj Wersję Premium, aby korzystać bez ograniczeń.`
+          error: `Wykorzystałeś dzienny limit ${DAILY_FREE_LIMIT} darmowych analiz AI. Użyj szybkiego wyboru specjalizacji lub aktywuj wersję PRO.`
         });
       }
       quotaMeta.remaining = quota.remaining;
@@ -276,7 +304,6 @@ Zwróć WYŁĄCZNIE poprawny obiekt JSON zachowując DOKŁADNIE tę kolejność 
         res.setHeader('X-Accel-Buffering', 'no');
         if (typeof res.flushHeaders === 'function') res.flushHeaders();
 
-        // Informacja o pozostałym limicie dla front-endu
         res.write(`data: ${JSON.stringify({ meta: quotaMeta })}\n\n`);
 
         const reader = geminiRes.body.getReader();
