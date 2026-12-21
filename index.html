@@ -897,7 +897,15 @@
         </div>
       </div>
 
+      <a
+  href="https://buy.stripe.com/test_14A6oGbyq6duaHR9qh5gc00"
+  class="obsidian-cta w-full py-3.5 px-5 rounded-2xl text-sm font-semibold text-center block"
+>
+  Kup dostęp PRO (9 zł / 30 dni • BLIK / Karta)
+</a>
       <!-- Stan nieaktywny -->
+   
+
       <div id="premium-unlock-form" class="space-y-3">
         <div class="obsidian-field rounded-2xl px-4 py-2.5">
           <label for="input-premium-code" class="block text-[11px] text-muted mb-0.5">Masz kod dostępu PRO?</label>
@@ -1922,6 +1930,27 @@
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
+ // ---- Automatyczna aktywacja PRO po powrocie ze Stripe ----
+    (async function handleStripeReturn() {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get('session_id');
+      if (!sessionId) return;
+
+      showToast('Weryfikuję płatność...');
+      try {
+        const res = await fetch(`/api/verify-stripe?session_id=${encodeURIComponent(sessionId)}`);
+        const data = await res.json();
+        if (!res.ok || !data.valid) throw new Error(data.error || 'Nie udało się potwierdzić płatności.');
+
+        localStorage.setItem('zl_premium_code', data.code);
+        updatePlanUI();
+        showToast(`PRO aktywne do ${data.expires}!`);
+
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (e) {
+        showToast(e.message);
+      }
+    })();
   </script>
 </body>
 </html>
