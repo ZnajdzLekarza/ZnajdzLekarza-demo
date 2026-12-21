@@ -31,10 +31,24 @@ const FALLBACK_TRIAGE_RULES = [
 
 function isAllowedOrigin(req) {
   const rawSource = req.headers.origin || req.headers.referer || '';
-  if (!rawSource) return false;
+  const hostHeader = (req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+
+  // Jeśli przeglądarka (np. w PWA) nie wysłała nagłówka Origin/Referer, pozwalamy na żądanie do własnego hosta
+  if (!rawSource) {
+    return (
+      ALLOWED_HOSTS.some((h) => hostHeader.includes(h)) ||
+      hostHeader.includes('vercel.app') ||
+      hostHeader.includes('znajd')
+    );
+  }
+
   try {
-    const host = new URL(rawSource).hostname.toLowerCase();
-    return ALLOWED_HOSTS.includes(host) || host.endsWith('.vercel.app');
+    const originHost = new URL(rawSource).hostname.toLowerCase();
+    return (
+      ALLOWED_HOSTS.includes(originHost) ||
+      originHost.endsWith('.vercel.app') ||
+      originHost.includes('znajd')
+    );
   } catch (_) {
     return false;
   }
