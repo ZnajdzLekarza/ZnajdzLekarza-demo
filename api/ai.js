@@ -1,4 +1,4 @@
-const DAILY_FREE_LIMIT = 5;
+const DAILY_FREE_LIMIT = 3;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
 // Pamięć podręczna limitów na IP w ramach instancji serverless
